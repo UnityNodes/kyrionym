@@ -217,6 +217,7 @@ describe("assessAsset: shape", () => {
     for (const w of report.wrappers) assert.ok(w.evidence.length > 0, `${w.wrapper.symbol} has no evidence`);
     assert.match(verdictOf(report, "GRAM").evidence, /\$116\.68/);
     assert.match(verdictOf(report, "GRAM").evidence, /grams per troy ounce/);
+    assert.match(verdictOf(report, "GRAM").evidence, /1 token is 1 gram where the others are 1 troy ounce/);
     assert.match(verdictOf(report, "GRAM").evidence, /2 of 3 priced wrappers/);
   });
 });

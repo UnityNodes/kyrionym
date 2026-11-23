@@ -47,6 +47,14 @@ export interface RatioHistory {
   readonly median: number;
   readonly peerCryptoId: number;
   readonly peerSymbol: string | null;
+  readonly peerIssuer: string | null;
+  readonly peerTraded: boolean;
+  readonly weekend: WeekendSplit | null;
+}
+
+export interface WeekendSplit {
+  readonly weekday: number;
+  readonly weekend: number;
 }
 
 export type ComparedVerdict = "SAME_UNIT" | "THIN" | "STALE" | "DIVERGENT" | "UNRELIABLE_PRICE";

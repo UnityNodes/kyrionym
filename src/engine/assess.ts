@@ -40,8 +40,8 @@ function classifyToday(wrapper: Wrapper, ratio: number): Classification {
 }
 
 function classify(wrapper: Wrapper, ratio: number, h: RatioHistory | null): Classification {
-  if (h && isUnreliable(h)) return { verdict: "UNRELIABLE_PRICE", unit: null };
   if (withinTolerance(ratio)) return { verdict: traded(wrapper) ? "SAME_UNIT" : "THIN", unit: null };
+  if (h && isUnreliable(h)) return { verdict: "UNRELIABLE_PRICE", unit: null };
   return h && h.offDays < UNRELIABLE_OFF_DAYS ? classifySteady(wrapper, ratio, h) : classifyToday(wrapper, ratio);
 }
 

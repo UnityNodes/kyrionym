@@ -59,7 +59,7 @@ describe("assessAsset with price history", () => {
     assert.match(flip.evidence, /off its usual/);
   });
 
-  it("calls a wrapper unreliable when it agrees today but swung over the month", () => {
+  it("keeps a wrapper that agrees today in the same unit and says its price swung this month", () => {
     const closes = Array.from({ length: 30 }, (_, i) => (i >= 5 && i < 15 ? 30 : 57));
     const history: PriceHistory = new Map([
       [1, flat(57)],
@@ -67,7 +67,61 @@ describe("assessAsset with price history", () => {
       [3, series(closes)],
     ]);
     const report = assessAsset(asset([...peers, wrapper(3, "LATE", 57.1)]), history);
-    assert.equal(verdictOf(report.wrappers, "LATE").verdict, "UNRELIABLE_PRICE");
+    const late = verdictOf(report.wrappers, "LATE");
+    assert.equal(late.verdict, "SAME_UNIT");
+    assert.match(late.evidence, /off its usual level on \d+ of 30 days/);
+  });
+
+  it("names a price that switches level on weekends", () => {
+    const closes = Array.from({ length: 30 }, (_, i) => {
+      const weekday = new Date(Date.UTC(2026, 10, i + 1)).getUTCDay();
+      return weekday === 0 || weekday === 6 ? 570 : 240;
+    });
+    const history: PriceHistory = new Map([
+      [1, flat(57)],
+      [2, flat(57.2)],
+      [3, series(closes)],
+    ]);
+    const report = assessAsset(asset([...peers, wrapper(3, "WKND", 575)]), history);
+    const w = verdictOf(report.wrappers, "WKND");
+    assert.equal(w.verdict, "UNRELIABLE_PRICE");
+    assert.ok(w.history?.weekend);
+    assert.ok(w.history && w.history.weekend && Math.abs(w.history.weekend.weekend - 10) < 0.2);
+    assert.match(w.evidence, /on weekends/);
+    assert.match(w.evidence, /on weekdays/);
+  });
+
+  it("prefers a peer that trades and names its issuer in the evidence", () => {
+    const history: PriceHistory = new Map([
+      [1, flat(57)],
+      [4, flat(57.1)],
+      [3, flat(570)],
+    ]);
+    const report = assessAsset(asset([wrapper(4, "QUIET", 57.2, 0), wrapper(1, "A", 57.3), wrapper(3, "TEN", 576)]), history);
+    const ten = verdictOf(report.wrappers, "TEN");
+    assert.equal(ten.history?.peerSymbol, "A");
+    assert.match(ten.evidence, /against A \(A issuer\)/);
+  });
+
+  it("says a steady different unit leaves the value of a holding intact", () => {
+    const history: PriceHistory = new Map([
+      [1, flat(57)],
+      [2, flat(57.2)],
+      [3, flat(570)],
+    ]);
+    const ten = verdictOf(assessAsset(asset([...peers, wrapper(3, "TEN", 576)]), history).wrappers, "TEN");
+    assert.match(ten.evidence, /1 token counts as 10 of the others/);
+    assert.match(ten.evidence, /CoinMarketCap prices it per token/);
+  });
+
+  it("words a share ratio as consistent with, not proven", () => {
+    const history: PriceHistory = new Map([
+      [1, flat(223)],
+      [2, flat(223.5)],
+      [3, flat(74.4)],
+    ]);
+    const third = verdictOf(assessAsset(asset([wrapper(1, "A", 223.4), wrapper(2, "B", 223.5), wrapper(3, "THIRD", 74.5, 0)]), history).wrappers, "THIRD");
+    assert.match(third.evidence, /consistent with 3 tokens to 1 of the others/);
   });
 
   it("trusts a share ratio that held for the month even without trades today", () => {
@@ -199,7 +253,8 @@ describe("assessAsset with price history", () => {
     ]);
     const report = assessAsset(asset([wrapper(1, "STEADY", 57.3), wrapper(2, "JUMPY", 57.4)]), history);
     assert.notEqual(verdictOf(report.wrappers, "STEADY").verdict, "UNRELIABLE_PRICE");
-    assert.equal(verdictOf(report.wrappers, "JUMPY").verdict, "UNRELIABLE_PRICE");
+    assert.doesNotMatch(verdictOf(report.wrappers, "STEADY").evidence, /off its usual level/);
+    assert.match(verdictOf(report.wrappers, "JUMPY").evidence, /off its usual level/);
   });
 
   it("calls a frozen price stale, not unreliable", () => {
