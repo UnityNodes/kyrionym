@@ -195,6 +195,77 @@
     });
   }
 
+  function ago(iso) {
+    var mins = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+    if (!isFinite(mins)) { return 'recently'; }
+    if (mins < 1) { return 'just now'; }
+    if (mins < 60) { return mins + ' min ago'; }
+    return Math.round(mins / 60) + ' h ago';
+  }
+
+  function setProofline(s, data) {
+    var pl = q('[data-proofline]', s.root);
+    if (!pl || !data.asOf || !data.query) { return; }
+    pl.replaceChildren();
+    pl.appendChild(document.createTextNode('CoinMarketCap data, updated ' + ago(data.asOf) + (data.historyDays ? ', with ' + data.historyDays + ' days of daily closes' : ', without price history right now') + '. '));
+    var a = el('a', '', 'Raw answer as JSON');
+    a.href = '/api/check?q=' + encodeURIComponent(data.query);
+    a.target = '_blank';
+    a.rel = 'noopener';
+    pl.appendChild(a);
+    pl.hidden = false;
+  }
+
+  function liveItem(s, value, cls, text, go, action) {
+    var li = el('li');
+    var b = el('button', 'lg-live-b');
+    b.type = 'button';
+    b.appendChild(el('span', 'lg-live-v' + (cls ? ' ' + cls : ''), value));
+    b.appendChild(el('span', 'lg-live-t', text));
+    b.appendChild(el('span', 'lg-live-go', go));
+    on(s, b, 'click', action);
+    li.appendChild(b);
+    return li;
+  }
+
+  function goTo(s, id) {
+    var target = q('#' + id, s.root);
+    if (target) { window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - s.stick, behavior: s.reduced ? 'auto' : 'smooth' }); }
+  }
+
+  function checkFor(s, query) {
+    goTo(s, 'check');
+    typeInto(s, query, function () { run(s, query); });
+  }
+
+  function buildLiveStrip(s, nflxRes, klacRes, summaryRes) {
+    var strip = q('[data-live-strip]', s.root), list = q('[data-live-list]', s.root);
+    if (!strip || !list) { return; }
+    var items = [];
+    var nf = findWrapper(nflxRes, 'NFLXon');
+    if (nf && nf.verdict === 'UNRELIABLE_PRICE' && nf.history && nf.history.weekend) {
+      items.push(liveItem(s, ratioFmt(nf.history.weekend.weekend) + ' / ' + ratioFmt(nf.history.weekend.weekday), 'is-bad',
+        'NFLXon (Ondo) against the other Netflix tokens, on weekends and on weekdays. One price, two units.', 'Check NFLXon', function () { checkFor(s, 'NFLXon'); }));
+    }
+    var ka = klacRes && klacRes.data.assets && klacRes.data.assets[0];
+    if (ka && ka.cmcAverage && ka.cmcAverage.misleading && ka.cmcAverage.value != null) {
+      items.push(liveItem(s, money(ka.cmcAverage.value), 'is-warn',
+        'CoinMarketCap\'s average price for KLA tokens. No KLA token trades anywhere near it.', 'Check KLAC', function () { checkFor(s, 'KLAC'); }));
+    }
+    var sv = summaryRes && summaryRes.data;
+    if (sv) {
+      var bad = sv.verdicts.UNRELIABLE_PRICE || 0, unit = sv.verdicts.DIFFERENT_UNIT || 0;
+      items.push(liveItem(s, int0.format(bad) + ' + ' + int0.format(unit), '',
+        'Wrappers with an unreliable price, plus wrappers in another unit, across ' + int0.format(sv.assets) + ' tokenized assets.', 'See the verdicts', function () { goTo(s, 'verdicts'); }));
+    }
+    list.replaceChildren();
+    items.forEach(function (li) { list.appendChild(li); });
+    strip.hidden = items.length === 0;
+    if (items.length && !s.reduced && window.gsap) {
+      gsap.fromTo(qa('.lg-live-b', list), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power3.out', stagger: 0.08, clearProps: 'transform' });
+    }
+  }
+
   function initialQuery() {
     var q0 = null;
     try { q0 = new URLSearchParams(location.search).get('q'); } catch (err) { console.error(err); }
@@ -214,7 +285,7 @@
   }
 
   function tallyText(t) {
-    return t.attention + ' ' + (t.attention === 1 ? 'needs' : 'need') + ' attention · ' + t.unit + ' in another unit · ' + t.nothing + ' with nothing to compare.';
+    return t.attention + ' ' + (t.attention === 1 ? 'needs' : 'need') + ' attention, ' + t.unit + ' in another unit, ' + t.nothing + ' with nothing to compare.';
   }
 
   function render(s, d) {
@@ -245,9 +316,9 @@
         return;
       }
       ui.sum.innerHTML = '';
-      ui.sum.appendChild(document.createTextNode('wallet '));
+      ui.sum.appendChild(document.createTextNode('Wallet '));
       ui.sum.appendChild(el('b', '', shortAddr(w.owner)));
-      ui.sum.appendChild(document.createTextNode(' · ' + plural(total, 'position') + ' read on ' + where + ' · ' + tallyText(tally) + ' '));
+      ui.sum.appendChild(document.createTextNode(', ' + plural(total, 'position') + ' read on ' + where + ': ' + tallyText(tally) + ' '));
       if (shown) { ui.sum.appendChild(el('span', 'lg-sum-x', shown)); }
       ui.caption.textContent = 'Positions of wallet ' + shortAddr(w.owner) + ', sorted most serious first';
       ui.colC.textContent = 'Chain'; ui.colA.textContent = 'Amount'; ui.colX.textContent = 'Value';
@@ -265,7 +336,7 @@
       var tallyA = countKinds(a.wrappers);
       ui.sum.innerHTML = '';
       ui.sum.appendChild(el('b', '', a.symbol));
-      ui.sum.appendChild(document.createTextNode(' · ' + a.name + ' · ' + plural(a.wrappers.length, 'wrapper') + ' · ' + (a.consensus.price == null ? 'no consensus price' : 'consensus ' + money(a.consensus.price) + ', where ' + a.consensus.agreeing + ' of ' + a.consensus.priced + ' priced wrappers agree') + ' · ' + tallyText(tallyA)));
+      ui.sum.appendChild(document.createTextNode(' (' + a.name + '), ' + plural(a.wrappers.length, 'wrapper') + '. ' + (a.consensus.price == null ? 'No consensus price' : 'Consensus ' + money(a.consensus.price) + ', where ' + a.consensus.agreeing + ' of ' + a.consensus.priced + ' priced wrappers agree') + ': ' + tallyText(tallyA)));
       ui.caption.textContent = 'Wrappers of ' + a.symbol + ', sorted most serious first';
       ui.colC.textContent = 'Issuer'; ui.colA.textContent = 'Ratio'; ui.colX.textContent = 'Price';
       setStats(s, [
@@ -275,6 +346,7 @@
       ]);
       renderAvg(s, a);
     }
+    setProofline(s, data);
     s.rowsData = rows;
     rows.forEach(function (r, i) { ui.rows.appendChild(buildRow(s, r, i, i >= FIRST_ROWS)); });
     if (hitSym) {
@@ -465,6 +537,8 @@
     ui.avg.hidden = true;
     ui.sum.textContent = 'No result.';
     ui.stats.replaceChildren();
+    var pl = q('[data-proofline]', s.root);
+    if (pl) { pl.hidden = true; }
     ui.note.textContent = text;
     ui.note.hidden = false;
   }
@@ -832,6 +906,7 @@
       s.data['symbol-klac'] = res[0];
       s.data.issuers = res[2];
       applySummary(s, res[3]);
+      buildLiveStrip(s, res[1], res[0], res[3]);
       buildAverage(s);
       buildIssuers(s);
       return soft(proofPairs(res[1], res[0])).then(function (pairs) {

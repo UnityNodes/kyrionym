@@ -18,10 +18,10 @@
       <p class="lg-mark"><span class="lg-mark-k" aria-hidden="true">K</span>Kyrionym</p>
       <p class="lg-snap" data-asof>Live CoinMarketCap data</p>
       <nav class="lg-nav" aria-label="Sections">
-        <button type="button" data-goto="check"><span class="lg-nav-n" aria-hidden="true">01</span>Check</button>
-        <button type="button" data-goto="method"><span class="lg-nav-n" aria-hidden="true">02</span>How it decides</button>
-        <button type="button" data-goto="issuers"><span class="lg-nav-n" aria-hidden="true">03</span>Issuers</button>
-        <button type="button" data-goto="api"><span class="lg-nav-n" aria-hidden="true">04</span>API</button>
+        <button type="button" data-goto="check">Check</button>
+        <button type="button" data-goto="method">How it decides</button>
+        <button type="button" data-goto="issuers">Issuers</button>
+        <button type="button" data-goto="api">API</button>
       </nav>
     </div>
   </header>
@@ -51,9 +51,14 @@
         <span class="lg-line"><span>you hold is really what its name says.</span></span>
       </h1>
 
+      <div class="lg-live" data-live-strip hidden>
+        <p class="lg-live-k">Found today on CoinMarketCap</p>
+        <ul class="lg-live-list" data-live-list></ul>
+      </div>
+
       <div class="lg-hero-grid">
         <aside class="lg-side">
-          <p class="lg-lede">Paste a wallet or a symbol. Every tokenized stock, ETF or metal token gets one verdict, and the evidence row under it.</p>
+          <p class="lg-lede">Paste a wallet on 13 EVM chains or Solana, or a symbol. Every tokenized stock, ETF or metal token gets one verdict, and the evidence row under it.</p>
 
           <div class="lg-chips" role="group" aria-label="Demo inputs">
             <button type="button" class="lg-chip is-on" data-q="0x9642b23Ed1E01Df1092B92641051881a322F5D4E"><kbd>1</kbd><span>Ondo stock wallet</span></button>
@@ -69,6 +74,7 @@
 
         <div class="lg-result" aria-live="polite" aria-atomic="false">
           <p class="lg-sum" data-sum>Reading the wallet on 13 EVM chains and Solana.</p>
+          <p class="lg-proofline" data-proofline hidden></p>
           <div class="lg-table-wrap">
             <table class="lg-table">
               <caption class="lg-sr" data-caption>Positions sorted most serious first</caption>
@@ -168,7 +174,7 @@
           <li data-rv>
             <span class="lg-pn" aria-hidden="true">05</span>
             <h3>The wallet</h3>
-            <p>Balances read straight from public RPC on 13 EVM chains (one multicall per chain) and Solana, matched to tokens by the contract addresses CoinMarketCap lists for each token.</p>
+            <p>Balances read straight from public RPC on Ethereum, BNB Chain, Arbitrum, Base, Optimism, X Layer, Ink, Robinhood Chain, HyperEVM, Mantle, Monad, Polygon and Avalanche (one multicall per chain) and on Solana, matched to tokens by the contract addresses CoinMarketCap lists for each token.</p>
           </li>
         </ol>
       </div>
