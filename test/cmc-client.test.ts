@@ -114,6 +114,20 @@ describe("createCmcClient", () => {
     await assert.rejects(createCmcClient({ apiKey: "k", fetchFn }).fetchInfo([1]), /not in the request/);
   });
 
+  it("asks history in batches of 100 ids and merges the series", async () => {
+    const { calls, fetchFn } = fakeFetch((url) => {
+      const ids = url.searchParams.get("id")?.split(",") ?? [];
+      const data = Object.fromEntries(ids.map((id) => [id, { id: Number(id), quotes: [{ time_open: "2026-11-20T00:00:00.000Z", quote: { USD: { close: Number(id) } } }] }]));
+      return { status: 200, body: { status: { error_code: 0 }, data } };
+    });
+    const history = await createCmcClient({ apiKey: "k", fetchFn }).fetchHistory(Array.from({ length: 150 }, (_, i) => i + 1), 30);
+    assert.equal(history.size, 150);
+    assert.deepEqual(history.get(150), [{ day: "2026-11-20", close: 150 }]);
+    assert.equal(calls.length, 2);
+    assert.equal(calls[0]?.url.pathname, "/v2/cryptocurrency/ohlcv/historical");
+    assert.equal(calls[0]?.url.searchParams.get("count"), "30");
+  });
+
   it("names the HTTP status when CMC answers with something other than JSON", async () => {
     const fetchFn = async (): Promise<Response> => new Response("<html>bad gateway</html>", { status: 502 });
     await assert.rejects(createCmcClient({ apiKey: "k", fetchFn }).fetchInfo([1]), /HTTP 502/);

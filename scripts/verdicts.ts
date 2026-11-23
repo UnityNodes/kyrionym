@@ -10,7 +10,7 @@ const SHOWN: readonly Verdict[] = ["DIFFERENT_UNIT", "DIVERGENT", "STALE"];
 async function loadReports(): Promise<readonly AssetReport[]> {
   const files = (await readdir(RAW_DIR)).filter((f) => f.startsWith("quotes-")).sort();
   const bodies = await Promise.all(files.map(async (f) => JSON.parse(await readFile(join(RAW_DIR, f), "utf8")) as unknown));
-  return bodies.flatMap((b) => parseQuotesLatest(b)).map(assessAsset);
+  return bodies.flatMap((b) => parseQuotesLatest(b)).map((a) => assessAsset(a));
 }
 
 const reports = await loadReports();

@@ -1,6 +1,7 @@
 import { parseInfo } from "./info.ts";
 import { assertCmcOk, parseQuotesLatest } from "./quotes.ts";
-import type { Asset } from "../engine/types.ts";
+import { parseOhlcvHistory } from "./history.ts";
+import type { Asset, DailyClose, PriceHistory } from "../engine/types.ts";
 import type { ContractEntry } from "../wallet/types.ts";
 
 const BASE_URL = "https://pro-api.coinmarketcap.com";
@@ -8,6 +9,7 @@ const TIMEOUT_MS = 30_000;
 const PAGE_SIZE = 250;
 const QUOTE_BATCH = 250;
 const INFO_BATCH = 100;
+const HISTORY_BATCH = 100;
 const INVALID_IDS = /Invalid value for 'id': '([\d,]+)'/;
 const MAX_MAP_PAGES = 100;
 
@@ -20,6 +22,7 @@ export interface CmcClient {
   readonly fetchTokenizedIds: () => Promise<readonly number[]>;
   readonly fetchQuotes: (rwaIds: readonly number[]) => Promise<readonly Asset[]>;
   readonly fetchInfo: (cryptoIds: readonly number[]) => Promise<InfoResult>;
+  readonly fetchHistory: (cryptoIds: readonly number[], days: number) => Promise<PriceHistory>;
   readonly creditsUsed: () => number;
 }
 
@@ -104,6 +107,14 @@ export function createCmcClient(options: CmcClientOptions): CmcClient {
       const results: InfoResult[] = [];
       for (const ids of chunk(cryptoIds, INFO_BATCH)) results.push(await infoBatch(ids, []));
       return { entries: results.flatMap((r) => r.entries), rejectedIds: results.flatMap((r) => r.rejectedIds) };
+    },
+    fetchHistory: async (cryptoIds, days) => {
+      const merged = new Map<number, readonly DailyClose[]>();
+      for (const ids of chunk(cryptoIds, HISTORY_BATCH)) {
+        const part = parseOhlcvHistory(await request("/v2/cryptocurrency/ohlcv/historical", { id: ids.join(","), count: String(days) }));
+        for (const [id, closes] of part) merged.set(id, closes);
+      }
+      return merged;
     },
     creditsUsed: () => credits,
   };

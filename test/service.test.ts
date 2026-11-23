@@ -22,8 +22,8 @@ const gold: Asset = {
   ],
 };
 
-function fakeCmc(overrides: Partial<CmcClient> = {}): CmcClient & { readonly counts: { quotes: number; info: number } } {
-  const counts = { quotes: 0, info: 0 };
+function fakeCmc(overrides: Partial<CmcClient> = {}): CmcClient & { readonly counts: { quotes: number; info: number; history: number } } {
+  const counts = { quotes: 0, info: 0, history: 0 };
   return {
     counts,
     fetchTokenizedIds: async () => [1],
@@ -34,6 +34,10 @@ function fakeCmc(overrides: Partial<CmcClient> = {}): CmcClient & { readonly cou
     fetchInfo: async () => {
       counts.info++;
       return { entries: [{ cryptoId: 22492, platform: "Ethereum", address: GRAM_CONTRACT }], rejectedIds: [7] };
+    },
+    fetchHistory: async () => {
+      counts.history++;
+      return new Map();
     },
     creditsUsed: () => 0,
     ...overrides,
@@ -46,7 +50,7 @@ const holdingReader = (): ((chain: Chain) => ChainReader) => () => async () => (
 });
 
 function service(cmc = fakeCmc(), now = () => 1_000) {
-  return createService({ cmc, chains: [ETH], readerFor: () => holdingReader(), now, quoteTtlMs: 60_000, indexTtlMs: 86_400_000 });
+  return createService({ cmc, chains: [ETH], readerFor: () => holdingReader(), now, quoteTtlMs: 60_000, indexTtlMs: 86_400_000, historyTtlMs: 86_400_000 });
 }
 
 describe("parseQuery", () => {
@@ -150,6 +154,44 @@ describe("createService", () => {
     assert.equal(cmc.counts.info, 2);
   });
 
+  it("uses price history to call a swinging wrapper unreliable", async () => {
+    const days = Array.from({ length: 30 }, (_, i) => `2026-11-${String(i + 1).padStart(2, "0")}`);
+    const cmc = fakeCmc({
+      fetchHistory: async () =>
+        new Map([
+          [5176, days.map((day) => ({ day, close: 3622 }))],
+          [4705, days.map((day) => ({ day, close: 3624 }))],
+          [22492, days.map((day, i) => ({ day, close: i % 2 === 0 ? 116 : 400 }))],
+        ]),
+    });
+    const result = await service(cmc).check({ kind: "symbol", symbol: "GOLD" });
+    assert.equal(result.historyDays, 30);
+    assert.ok(result.kind === "symbol");
+    if (result.kind !== "symbol") return;
+    assert.equal(result.assets[0]?.wrappers.find((w) => w.symbol === "VNXAU")?.verdict, "UNRELIABLE_PRICE");
+  });
+
+  it("still answers without history when the history call fails, and says so", async () => {
+    const cmc = fakeCmc({ fetchHistory: async () => Promise.reject(new Error("403")) });
+    const result = await service(cmc).check({ kind: "symbol", symbol: "GOLD" });
+    assert.equal(result.historyDays, null);
+    assert.ok(result.kind === "symbol" && result.assets.length === 1);
+  });
+
+  it("asks history only for wrappers that have priced peers", async () => {
+    let asked: readonly number[] = [];
+    const lonely: Asset = { ...gold, rwaId: 2, symbol: "LONE", wrappers: [{ ...gold.wrappers[0]!, cryptoId: 77 }] };
+    const cmc = fakeCmc({
+      fetchQuotes: async () => [gold, lonely],
+      fetchHistory: async (ids) => {
+        asked = ids;
+        return new Map();
+      },
+    });
+    await service(cmc).check({ kind: "symbol", symbol: "GOLD" });
+    assert.deepEqual([...asked].sort((a, b) => a - b), [4705, 5176, 22492]);
+  });
+
   it("treats an empty quotes answer as a failure, not as no assets", async () => {
     const s = service(fakeCmc({ fetchQuotes: async () => [] }));
     await assert.rejects(s.check({ kind: "symbol", symbol: "GOLD" }), /no assets/);
@@ -163,6 +205,7 @@ describe("createService", () => {
       now: () => 0,
       quoteTtlMs: 60_000,
       indexTtlMs: 60_000,
+      historyTtlMs: 60_000,
     });
     const result = await s.check({ kind: "wallet", owner: EVM_OWNER });
     assert.ok(result.kind === "wallet");

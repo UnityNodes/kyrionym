@@ -1,4 +1,4 @@
-import type { AssetReport, CmcAverageCheck, Consensus, UnitMatch, Verdict, WrapperVerdict } from "../engine/types.ts";
+import type { AssetReport, CmcAverageCheck, Consensus, RatioHistory, UnitMatch, Verdict, WrapperVerdict } from "../engine/types.ts";
 import type { Position, PositionsResult } from "../positions.ts";
 import type { AddressIndex } from "../wallet/address-index.ts";
 import type { ChainKind, UnreadChain, WalletRead } from "../wallet/types.ts";
@@ -14,6 +14,7 @@ export interface WrapperView {
   readonly verdict: Verdict;
   readonly ratio: number | null;
   readonly unit: UnitMatch | null;
+  readonly history: RatioHistory | null;
   readonly evidence: string;
 }
 
@@ -39,6 +40,7 @@ export interface PositionView {
   readonly verdict: Verdict;
   readonly ratio: number | null;
   readonly unit: UnitMatch | null;
+  readonly history: RatioHistory | null;
   readonly evidence: string;
   readonly price: number | null;
   readonly valueUsd: number | null;
@@ -79,6 +81,7 @@ export function toWrapperView(w: WrapperVerdict): WrapperView {
     verdict: w.verdict,
     ratio: w.ratio,
     unit: w.unit,
+    history: w.history,
     evidence: w.evidence,
   };
 }
@@ -109,6 +112,7 @@ function toPositionView(p: Position): PositionView {
     verdict: p.verdict.verdict,
     ratio: p.verdict.ratio,
     unit: p.verdict.unit,
+    history: p.verdict.history,
     evidence: p.verdict.evidence,
     price: p.verdict.wrapper.price,
     valueUsd: p.valueUsd,

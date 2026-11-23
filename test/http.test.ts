@@ -6,7 +6,7 @@ import { createHandler } from "../src/app/http.ts";
 import { createRateLimiter } from "../src/app/rate-limit.ts";
 import type { CheckResult, Query, Service } from "../src/app/service.ts";
 
-const symbolResult: CheckResult = { kind: "symbol", asOf: "2026-11-23T00:00:00.000Z", stale: false, query: "GOLD", assets: [] };
+const symbolResult: CheckResult = { kind: "symbol", asOf: "2026-11-23T00:00:00.000Z", stale: false, query: "GOLD", historyDays: 30, assets: [] };
 
 function startServer(service: Service, options: { limit?: number; trustProxy?: boolean } = {}): Promise<{ server: Server; base: string }> {
   const handler = createHandler({ service, limiter: createRateLimiter({ limit: options.limit ?? 100, windowMs: 60_000, now: Date.now }), trustProxy: options.trustProxy ?? false });

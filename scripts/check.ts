@@ -14,7 +14,8 @@ import type { Chain, ChainReader, ContractEntry } from "../src/wallet/types.ts";
 
 const CACHE_FILE = join(process.cwd(), "data", "cache", "contract-entries.json");
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-const SEVERITY: readonly Verdict[] = ["DIFFERENT_UNIT", "DIVERGENT", "STALE", "NO_CONSENSUS", "THIN", "NO_PEERS", "NO_PRICE", "SAME_UNIT"];
+const SEVERITY: readonly Verdict[] = ["UNRELIABLE_PRICE", "DIFFERENT_UNIT", "DIVERGENT", "STALE", "NO_CONSENSUS", "THIN", "NO_PEERS", "NO_PRICE", "SAME_UNIT"];
+const HISTORY_DAYS = 30;
 
 interface CachedEntries {
   readonly fetchedAt: string;
@@ -113,7 +114,13 @@ if (!target) {
   process.exit(2);
 }
 const client = createCmcClient({ apiKey: process.env.CMC_API_KEY, fetchFn: fetch });
-const reports = (await client.fetchQuotes(await client.fetchTokenizedIds())).map(assessAsset);
+const assets = await client.fetchQuotes(await client.fetchTokenizedIds());
+const comparable = assets.flatMap((a) => {
+  const priced = a.wrappers.filter((w) => w.price !== null && w.price > 0);
+  return priced.length >= 2 ? priced.map((w) => w.cryptoId) : [];
+});
+const history = await client.fetchHistory(comparable, HISTORY_DAYS);
+const reports = assets.map((a) => assessAsset(a, history));
 if (detectOwnerKind(target) === null) checkSymbol(target, reports);
 else await checkWallet(target, client, reports);
 process.stderr.write(`CMC credits used: ${client.creditsUsed()}\n`);
