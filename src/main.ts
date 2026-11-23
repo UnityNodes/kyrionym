@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { fileURLToPath } from "node:url";
 import { createHandler } from "./app/http.ts";
 import { createRateLimiter } from "./app/rate-limit.ts";
 import { createService } from "./app/service.ts";
@@ -39,7 +40,8 @@ const service = createService({
   historyTtlMs: HISTORY_TTL_MS,
 });
 const limiter = createRateLimiter({ limit: CHECKS_PER_MINUTE, windowMs: 60_000, now: Date.now });
-const server = createServer(createHandler({ service, limiter, trustProxy }));
+const webDir = fileURLToPath(new URL("../web/", import.meta.url));
+const server = createServer(createHandler({ service, limiter, trustProxy, webDir }));
 server.requestTimeout = REQUEST_TIMEOUT_MS;
 server.headersTimeout = HEADERS_TIMEOUT_MS;
 server.maxConnections = MAX_CONNECTIONS;

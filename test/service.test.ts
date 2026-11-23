@@ -276,6 +276,33 @@ describe("createService", () => {
     assert.equal(asked, 0);
   });
 
+  it("summarises the whole universe for the page", async () => {
+    const summary = await service().summary();
+    assert.equal(summary.assets, 1);
+    assert.equal(summary.wrappers, 3);
+    assert.equal(summary.verdicts.DIFFERENT_UNIT, 1);
+    assert.equal(summary.historyDays, 30);
+    assert.equal(summary.evmChains, 1);
+    assert.equal(summary.solana, false);
+  });
+
+  it("returns daily closes for the asked wrappers from the history it already holds", async () => {
+    const days = Array.from({ length: 30 }, (_, i) => `2026-11-${String(i + 1).padStart(2, "0")}`);
+    let loads = 0;
+    const cmc = fakeCmc({
+      fetchHistory: async () => {
+        loads++;
+        return new Map([[22492, days.map((day) => ({ day, close: 116 }))], [5176, days.map((day) => ({ day, close: 3622 }))]]);
+      },
+    });
+    const s = service(cmc);
+    const result = await s.series([22492, 5176, 999]);
+    assert.equal(result.series["22492"]?.length, 30);
+    assert.equal(result.series["999"], undefined);
+    await s.series([22492]);
+    assert.equal(loads, 1);
+  });
+
   it("treats an empty quotes answer as a failure, not as no assets", async () => {
     const s = service(fakeCmc({ fetchQuotes: async () => [] }));
     await assert.rejects(s.check({ kind: "symbol", symbol: "GOLD" }), /no assets/);

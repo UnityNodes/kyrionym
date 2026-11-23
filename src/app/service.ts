@@ -4,7 +4,7 @@ import type { CmcClient } from "../cmc/client.ts";
 import type { IssuerPage, Underlying } from "../cmc/meta.ts";
 import { assessAsset } from "../engine/assess.ts";
 import { hasPrice } from "../engine/consensus.ts";
-import type { Asset, AssetReport, PriceHistory } from "../engine/types.ts";
+import type { Asset, AssetReport, DailyClose, PriceHistory, Verdict } from "../engine/types.ts";
 import { judgePositions } from "../positions.ts";
 import { buildAddressIndex, type AddressIndex } from "../wallet/address-index.ts";
 import { detectOwnerKind } from "../wallet/addresses.ts";
@@ -31,8 +31,27 @@ export interface IssuerScorecard {
   readonly issuers: readonly IssuerSummary[];
 }
 
+export interface Summary {
+  readonly asOf: string;
+  readonly assets: number;
+  readonly wrappers: number;
+  readonly withHistory: number;
+  readonly historyDays: number | null;
+  readonly evmChains: number;
+  readonly solana: boolean;
+  readonly verdicts: Partial<Record<Verdict, number>>;
+}
+
+export interface SeriesResult {
+  readonly asOf: string;
+  readonly historyDays: number;
+  readonly series: Readonly<Record<string, readonly DailyClose[]>>;
+}
+
 export interface Service {
   readonly check: (query: Query) => Promise<CheckResult>;
+  readonly summary: () => Promise<Summary>;
+  readonly series: (cryptoIds: readonly number[]) => Promise<SeriesResult>;
   readonly issuers: () => Promise<IssuerScorecard>;
   readonly issuer: (issuerId: string) => Promise<IssuerDetail | null>;
   readonly warm: () => Promise<void>;
@@ -155,6 +174,29 @@ export function createService(deps: ServiceDeps): Service {
   }
 
   return {
+    summary: async () => {
+      const { reports, quotes: q, history: h } = await currentReports();
+      const all = reports.flatMap((r) => r.wrappers);
+      const verdicts = all.reduce<Partial<Record<Verdict, number>>>((acc, w) => ({ ...acc, [w.verdict]: (acc[w.verdict] ?? 0) + 1 }), {});
+      return {
+        asOf: new Date(q.fetchedAt).toISOString(),
+        assets: reports.length,
+        wrappers: all.length,
+        withHistory: h?.value.size ?? 0,
+        historyDays: h === null ? null : HISTORY_DAYS,
+        evmChains: chains.filter((c) => c.kind === "evm").length,
+        solana: chains.some((c) => c.kind === "solana"),
+        verdicts,
+      };
+    },
+    series: async (cryptoIds) => {
+      const h = await history.get();
+      const series = Object.fromEntries(cryptoIds.flatMap((id) => {
+        const closes = h.value.get(id);
+        return closes ? [[String(id), closes] as const] : [];
+      }));
+      return { asOf: new Date(h.fetchedAt).toISOString(), historyDays: HISTORY_DAYS, series };
+    },
     issuers: async () => {
       const [{ reports, quotes: q }, list] = await Promise.all([currentReports(), issuerList.get()]);
       const issuers = list.value.map((i) => toIssuerSummary(i, reports)).sort((a, b) => b.flagged - a.flagged || b.wrappersPriced - a.wrappersPriced);

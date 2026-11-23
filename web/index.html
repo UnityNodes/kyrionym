@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kyrionym</title>
+<meta name="description" content="Tells you whether the tokenized asset you hold is really what its name says. Paste a wallet or a symbol; every tokenized stock, ETF or metal token gets one verdict and its evidence.">
+<meta name="theme-color" content="#07090b">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=supreme@300,400,500,600,700,800&amp;f[]=technor@200,300,400,500,600,700,800,900&amp;display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="v-ledger" data-scheme="dark">
+
+  <header class="lg-head">
+    <div class="lg-head-in">
+      <p class="lg-mark"><span class="lg-mark-k" aria-hidden="true">K</span>Kyrionym</p>
+      <p class="lg-snap" data-asof>Live CoinMarketCap data</p>
+      <nav class="lg-nav" aria-label="Sections">
+        <button type="button" data-goto="check"><span class="lg-nav-n" aria-hidden="true">01</span>Check</button>
+        <button type="button" data-goto="method"><span class="lg-nav-n" aria-hidden="true">02</span>How it decides</button>
+        <button type="button" data-goto="issuers"><span class="lg-nav-n" aria-hidden="true">03</span>Issuers</button>
+        <button type="button" data-goto="api"><span class="lg-nav-n" aria-hidden="true">04</span>API</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="lg-cmd">
+    <form class="lg-form" role="search" novalidate>
+      <label class="lg-prompt" for="lg-q">
+        <span class="lg-sr">Wallet address or symbol</span>
+        <span class="lg-prompt-t" aria-hidden="true">kyrionym<b>check</b></span>
+      </label>
+      <div class="lg-field">
+        <input id="lg-q" class="lg-input" name="q" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0x wallet address or a symbol like GOLD" value="0x9642b23Ed1E01Df1092B92641051881a322F5D4E">
+        <span class="lg-caret" aria-hidden="true"></span>
+      </div>
+      <button class="lg-run" type="submit">
+        <span>Check</span>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v7a4 4 0 0 1-4 4H4"></path><path d="m9 10-5 5 5 5"></path></svg>
+      </button>
+    </form>
+  </div>
+
+  <main class="lg-main">
+
+    <section class="lg-hero" id="check" aria-labelledby="lg-h1">
+      <h1 class="lg-h1" id="lg-h1">
+        <span class="lg-line"><span>Tells you whether the tokenized asset</span></span>
+        <span class="lg-line"><span>you hold is really what its name says.</span></span>
+      </h1>
+
+      <div class="lg-hero-grid">
+        <aside class="lg-side">
+          <p class="lg-lede">Paste a wallet or a symbol. Every tokenized stock, ETF or metal token gets one verdict, and the evidence row under it.</p>
+
+          <div class="lg-chips" role="group" aria-label="Demo inputs">
+            <button type="button" class="lg-chip is-on" data-q="0x9642b23Ed1E01Df1092B92641051881a322F5D4E"><kbd>1</kbd><span>Ondo stock wallet</span></button>
+            <button type="button" class="lg-chip" data-q="0x409E6f82F46170db3D45BF5bF66fB7108507FE1F"><kbd>2</kbd><span>Gold wallet</span></button>
+            <button type="button" class="lg-chip" data-q="GOLD"><kbd>3</kbd><span>GOLD</span></button>
+            <button type="button" class="lg-chip" data-q="NFLX"><kbd>4</kbd><span>NFLX</span></button>
+            <button type="button" class="lg-chip" data-q="KLAC"><kbd>5</kbd><span>KLAC</span></button>
+            <button type="button" class="lg-chip" data-q="SNDK"><kbd>6</kbd><span>SNDK</span></button>
+          </div>
+
+          <dl class="lg-stats" data-stats></dl>
+        </aside>
+
+        <div class="lg-result" aria-live="polite" aria-atomic="false">
+          <p class="lg-sum" data-sum>Reading the wallet on 13 EVM chains and Solana.</p>
+          <div class="lg-table-wrap">
+            <table class="lg-table">
+              <caption class="lg-sr" data-caption>Positions sorted most serious first</caption>
+              <thead>
+                <tr>
+                  <th scope="col" class="c-n">#</th>
+                  <th scope="col" class="c-v">Verdict</th>
+                  <th scope="col" class="c-t">Token</th>
+                  <th scope="col" class="c-c" data-col-c>Chain</th>
+                  <th scope="col" class="c-a" data-col-a>Amount</th>
+                  <th scope="col" class="c-x" data-col-x>Value</th>
+                </tr>
+              </thead>
+              <tbody data-rows></tbody>
+            </table>
+          </div>
+          <p class="lg-note" data-note hidden></p>
+          <div class="lg-more-row">
+            <button type="button" class="lg-more" data-more hidden></button>
+            <p class="lg-hint">Open a row with a click or Enter. Arrow keys move between rows.</p>
+          </div>
+          <div class="lg-avg" data-avg hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lg-verdicts" id="verdicts" aria-labelledby="lg-vh">
+      <div class="lg-wrap">
+        <h2 class="lg-h2" id="lg-vh" data-rv>Four answers. Each one comes with its evidence.</h2>
+        <p class="lg-sub" data-rv>Every one of the <span data-live="assets">915</span> tokenized assets on CoinMarketCap with tokens: <span data-live="wrappers">1,814</span> wrapper tokens, <span data-live="withHistory">751</span> with 30 days of history. The examples are from the audit of 23 Nov 2026; the counts are today's.</p>
+
+        <ol class="lg-vlist">
+          <li class="lg-vrow t-same" data-rv>
+            <div class="lg-vname">
+              <svg class="lg-vshape" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="11" height="11" rx="1"></rect><path d="M5.5 8.2 7.3 10 10.6 6.2"></path></svg>
+              <h3>Same unit</h3>
+            </div>
+            <p class="lg-vtext">XAUt (Tether Holdings) at $3,601.06 against a gold consensus of $3,603.31, where 5 of 7 priced wrappers agree. One token, one troy ounce, like the others.</p>
+            <p class="lg-vbig"><span>-0.1%</span><small>off consensus</small></p>
+          </li>
+          <li class="lg-vrow t-diff" data-rv>
+            <div class="lg-vname">
+              <svg class="lg-vshape" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8 14.2 8 8 14.2 1.8 8Z"></path><path d="M8 5.4 10.6 8 8 10.6 5.4 8Z"></path></svg>
+              <h3>Different unit</h3>
+            </div>
+            <p class="lg-vtext">CGO (Comtech Gold) at $116 while the other gold tokens sit at $3,603: it is priced per gram, not per troy ounce, and the ratio held on 30 of 30 days. VNXAU the same. KLACon (Ondo) holds at 10x the other KLA tokens; SNDKon (Ondo) at 8x; NOWon (Ondo) at 5x.</p>
+            <p class="lg-vbig"><span data-count="11" data-live-count="verdicts.DIFFERENT_UNIT">11</span><small>wrappers today</small></p>
+          </li>
+          <li class="lg-vrow t-bad" data-rv>
+            <div class="lg-vname">
+              <svg class="lg-vshape" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2 14.5 13.5h-13Z"></path><path d="M8 6.5v3.2"></path><path d="M8 11.8v.1"></path></svg>
+              <h3>Unreliable price</h3>
+            </div>
+            <p class="lg-vtext">NFLXon (Ondo) jumped between about 3.5x and 10x the other Netflix tokens over 30 days; today it happens to read 9x. A one day snapshot would call it a clean 10 : 1 unit. It is not.</p>
+            <p class="lg-vbig"><span data-count="7" data-live-count="verdicts.UNRELIABLE_PRICE">7</span><small>wrappers today</small></p>
+          </li>
+          <li class="lg-vrow t-stale" data-rv>
+            <div class="lg-vname">
+              <svg class="lg-vshape" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"></circle><path d="M8 4.6V8l2.4 1.6"></path></svg>
+              <h3>Stale</h3>
+            </div>
+            <p class="lg-vtext">TSLA on Hyperliquid Assets at $201.96 while the other Tesla tokens sit near $361, with no trades. Off the others, and nobody is trading it.</p>
+            <p class="lg-vbig"><span data-count="8" data-live-count="verdicts.STALE">8</span><small>wrappers today</small></p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="lg-method" id="method" aria-labelledby="lg-mh">
+      <div class="lg-wrap lg-method-grid">
+        <div class="lg-method-head">
+          <h2 class="lg-h2" id="lg-mh" data-rv>How it decides</h2>
+          <p class="lg-sub" data-rv>Five rules, run on every wrapper of every asset. The printout is the whole method.</p>
+        </div>
+        <ol class="lg-print" aria-label="Method">
+          <li data-rv>
+            <span class="lg-pn" aria-hidden="true">01</span>
+            <h3>Consensus</h3>
+            <p>The price most wrappers of the asset agree on within 25%.</p>
+          </li>
+          <li data-rv>
+            <span class="lg-pn" aria-hidden="true">02</span>
+            <h3>Thirty days</h3>
+            <p>Each wrapper's daily close against each other wrapper; the steadiest pair is the evidence.</p>
+          </li>
+          <li data-rv>
+            <span class="lg-pn" aria-hidden="true">03</span>
+            <h3>A unit</h3>
+            <p>A ratio that held: 31.1035 grams per troy ounce, 10, 100, 1000, or a whole share ratio 2 to 20.</p>
+          </li>
+          <li data-rv>
+            <span class="lg-pn" aria-hidden="true">04</span>
+            <h3>Unreliable</h3>
+            <p>The price left its usual level on 3 or more days and the token itself jumped by more than 25% from one day to the next at least twice.</p>
+          </li>
+          <li data-rv>
+            <span class="lg-pn" aria-hidden="true">05</span>
+            <h3>The wallet</h3>
+            <p>Balances read straight from public RPC on 13 EVM chains (one multicall per chain) and Solana, matched to tokens by the contract addresses CoinMarketCap lists for each token.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="lg-proof" id="proof" aria-labelledby="lg-ph">
+      <div class="lg-proof-pin" data-pin>
+        <div class="lg-wrap lg-proof-grid">
+          <div class="lg-proof-copy">
+            <h2 class="lg-h2" id="lg-ph">Thirty days, one close at a time</h2>
+            <p class="lg-sub">Two Ondo wrappers, each divided by a steady peer of the same stock. Scroll and the days print one by one.</p>
+            <div class="lg-day">
+              <p class="lg-day-n"><span class="lg-day-k">Day</span><span data-day>30</span><span class="lg-day-of">/ 30</span></p>
+              <p class="lg-day-d" data-date>2026-11-22</p>
+            </div>
+            <dl class="lg-read">
+              <div class="r-bad">
+                <dt data-pair-nflx>NFLXon ÷ NFLXc</dt>
+                <dd><span class="lg-read-v" data-r-nflx>×9.88</span><span class="lg-read-s" data-s-nflx></span></dd>
+              </div>
+              <div class="r-diff">
+                <dt data-pair-klac>KLACon ÷ KLACx</dt>
+                <dd><span class="lg-read-v" data-r-klac>×10.06</span><span class="lg-read-s" data-s-klac></span></dd>
+              </div>
+            </dl>
+            <p class="lg-proof-cap" data-proof-cap></p>
+          </div>
+          <figure class="lg-chart">
+            <svg class="lg-chart-svg" data-chart viewBox="0 0 1000 460" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <figcaption class="lg-chart-cap"><span class="k-bad" data-key-nflx>NFLXon ÷ NFLXc, unreliable price</span><span class="k-diff" data-key-klac>KLACon ÷ KLACx, different unit at 10 : 1</span><span class="k-src">Daily closes from /v2/cryptocurrency/ohlcv/historical</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="lg-average" id="average" aria-labelledby="lg-ah">
+      <div class="lg-wrap">
+        <h2 class="lg-h2" id="lg-ah" data-rv>CMC's own average describes no token anyone holds</h2>
+        <p class="lg-sub" data-rv>CoinMarketCap returns an <code>average_tokenized_price</code> per asset. When one wrapper counts in a different unit, the average lands between the tokens.</p>
+
+        <div class="lg-vs" data-rv>
+          <div class="lg-vs-l">
+            <p class="lg-vs-k">KLAC average_tokenized_price</p>
+            <p class="lg-vs-big t-warn" data-avg-klac>$1,158.09</p>
+          </div>
+          <p class="lg-vs-ne" aria-hidden="true">≠</p>
+          <div class="lg-vs-r">
+            <p class="lg-vs-k">What the KLA wrappers trade at</p>
+            <ul class="lg-vs-list" data-klac-list></ul>
+          </div>
+        </div>
+        <div class="lg-axis" data-rv>
+          <svg class="lg-axis-svg" data-axis viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <p class="lg-axis-cap">Price on a log scale. The amber mark is the average; no wrapper sits anywhere near it.</p>
+        </div>
+        <p class="lg-vs-now" data-rv>On 23 Nov 2026 the same held for ServiceNow: the average read <b>$377</b> against wrappers at <b>$90</b>.</p>
+      </div>
+    </section>
+
+    <section class="lg-issuers" id="issuers" aria-labelledby="lg-ih">
+      <div class="lg-wrap">
+        <div class="lg-iss-head">
+          <h2 class="lg-h2" id="lg-ih" data-rv>Issuers, flagged count first</h2>
+          <p class="lg-sub" data-rv>Every priced wrapper per issuer, split by verdict.</p>
+        </div>
+        <ul class="lg-legend" aria-label="Legend" data-rv>
+          <li class="k-diff">Different unit</li>
+          <li class="k-bad">Unreliable price</li>
+          <li class="k-stale">Stale</li>
+          <li class="k-thin">Thin</li>
+          <li class="k-peer">No peers</li>
+          <li class="k-same">Same unit</li>
+        </ul>
+        <div class="lg-iss-cols" aria-hidden="true">
+          <span>Issuer</span><span>Flagged</span><span>Priced wrappers by verdict</span><span>Priced</span>
+        </div>
+        <ol class="lg-iss" data-issuers></ol>
+      </div>
+    </section>
+
+    <section class="lg-api" id="api" aria-labelledby="lg-apih">
+      <div class="lg-wrap lg-api-grid">
+        <div class="lg-api-copy">
+          <h2 class="lg-h2" id="lg-apih" data-rv>Built on the CoinMarketCap API</h2>
+          <p class="lg-sub" data-rv>Seven endpoints. Everything on this page comes from them: quotes refresh every five minutes, history every six hours.</p>
+          <dl class="lg-cover">
+            <div data-rv><dt>Tokenized assets</dt><dd data-count="915" data-live-count="assets">915</dd></div>
+            <div data-rv><dt>Wrapper tokens</dt><dd data-count="1814" data-live-count="wrappers">1,814</dd></div>
+            <div data-rv><dt>With 30 days of history</dt><dd data-count="751" data-live-count="withHistory">751</dd></div>
+            <div data-rv><dt>EVM chains, plus Solana</dt><dd data-count="13" data-live-count="evmChains">13</dd></div>
+            <div data-rv><dt>Days of daily closes</dt><dd data-count="30" data-live-count="historyDays">30</dd></div>
+          </dl>
+          <p class="lg-api-link" data-rv><a href="https://coinmarketcap.com/api/" target="_blank" rel="noopener">CoinMarketCap API documentation</a></p>
+        </div>
+        <div class="lg-term" data-rv>
+          <p class="lg-term-bar" aria-hidden="true"><span>endpoints.log</span><span data-asof-short>live</span></p>
+          <ol class="lg-term-list">
+            <li><span class="m">GET</span><code>/v5/real-world-assets/map</code><span class="s ok">used</span></li>
+            <li><span class="m">GET</span><code>/v5/real-world-assets/quotes/latest</code><span class="s ok">used</span></li>
+            <li><span class="m">GET</span><code>/v5/real-world-assets/info</code><span class="s ok">used</span></li>
+            <li><span class="m">GET</span><code>/v5/real-world-assets/issuers/list</code><span class="s ok">used</span></li>
+            <li><span class="m">GET</span><code>/v5/real-world-assets/issuers</code><span class="s ok">used</span></li>
+            <li><span class="m">GET</span><code>/v2/cryptocurrency/ohlcv/historical</code><span class="s ok">used</span></li>
+            <li><span class="m">GET</span><code>/v2/cryptocurrency/info</code><span class="s ok">used</span></li>
+            <li class="is-no"><span class="m">GET</span><code>market pairs</code><span class="s no">not used: 403 on our plan</span></li>
+          </ol>
+          <p class="lg-term-end"><span aria-hidden="true">$</span> 7 used, 1 refused</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="lg-foot">
+    <div class="lg-wrap lg-foot-in">
+      <p class="lg-foot-mark">Kyrionym</p>
+      <ul class="lg-foot-list">
+        <li>Built for Build with CMC: API Hackathon, Round 2</li>
+        <li>Data: <a href="https://coinmarketcap.com/api/" target="_blank" rel="noopener">CoinMarketCap API</a></li>
+        <li>By Unity Nodes</li>
+        <li>MIT</li>
+      </ul>
+    </div>
+  </footer>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous" defer></script>
+<script src="/app.js" defer></script>
+</body>
+</html>
