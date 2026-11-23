@@ -171,7 +171,7 @@ export interface IssuerDetail extends IssuerSummary {
   readonly tokens: readonly IssuerTokenView[];
 }
 
-const FLAGGED: readonly Verdict[] = ["DIFFERENT_UNIT", "UNRELIABLE_PRICE", "DIVERGENT", "STALE"];
+const FLAGGED: readonly Verdict[] = ["UNRELIABLE_PRICE", "DIVERGENT", "STALE", "NO_CONSENSUS"];
 
 function verdictsOf(issuerId: string, reports: readonly AssetReport[]): readonly WrapperVerdict[] {
   return reports.flatMap((r) => r.wrappers.filter((w) => w.wrapper.issuerId === issuerId));

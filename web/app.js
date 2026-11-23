@@ -7,11 +7,11 @@
   var WALLET = /^(0x[0-9a-fA-F]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})$/;
   var RANK = { UNRELIABLE_PRICE: 0, DIFFERENT_UNIT: 1, STALE: 2, DIVERGENT: 3, THIN: 4, NO_PEERS: 5, SAME_UNIT: 6, NO_CONSENSUS: 7, NO_PRICE: 8 };
   var WORD = {
-    UNRELIABLE_PRICE: 'Unreliable', DIFFERENT_UNIT: 'Diff unit', STALE: 'Stale', DIVERGENT: 'Divergent', THIN: 'Thin',
+    UNRELIABLE_PRICE: 'Unreliable', DIFFERENT_UNIT: 'Other unit', STALE: 'Stale', DIVERGENT: 'Divergent', THIN: 'Thin',
     NO_PEERS: 'No peers', SAME_UNIT: 'Same unit', NO_CONSENSUS: 'No consensus', NO_PRICE: 'No price'
   };
   var LONG = {
-    UNRELIABLE_PRICE: 'unreliable price', DIFFERENT_UNIT: 'different unit', STALE: 'stale', DIVERGENT: 'divergent', THIN: 'thin',
+    UNRELIABLE_PRICE: 'unreliable price', DIFFERENT_UNIT: 'other unit', STALE: 'stale', DIVERGENT: 'divergent', THIN: 'thin',
     NO_PEERS: 'no peers', SAME_UNIT: 'same unit', NO_CONSENSUS: 'no consensus', NO_PRICE: 'no price'
   };
   var SHAPE = {
@@ -159,7 +159,7 @@
   function rowsFromWallet(w) {
     return w.positions.map(function (p) {
       return {
-        cryptoId: p.cryptoId, verdict: p.verdict, sym: p.wrapperSymbol || 'unnamed', sub: p.assetName + (p.issuer ? ' · ' + p.issuer : ''),
+        cryptoId: p.cryptoId, balanceScale: p.balanceScale, verdict: p.verdict, sym: p.wrapperSymbol || 'unnamed', sub: p.assetName + (p.issuer ? ' · ' + p.issuer : ''),
         col3: CHAIN[p.chainKey] || p.chainKey, col4: amountFmt(p.amount), value: p.valueUsd, valueText: money(p.valueUsd),
         evidence: p.evidence, history: p.history, ratio: p.ratio, unit: p.unit, inUnits: p.inConsensusUnits, asset: p.assetSymbol
       };
@@ -194,6 +194,28 @@
     });
   }
 
+  function initialQuery() {
+    var q0 = null;
+    try { q0 = new URLSearchParams(location.search).get('q'); } catch (err) { console.error(err); }
+    return q0 && q0.trim().length > 0 && q0.length <= 64 ? q0.trim() : DEFAULT_Q;
+  }
+
+  function plural(n, word) { return int0.format(n) + ' ' + word + (n === 1 ? '' : 's'); }
+
+  function countKinds(items) {
+    var t = { attention: 0, unit: 0, nothing: 0 };
+    items.forEach(function (x) {
+      if (x.verdict === 'UNRELIABLE_PRICE' || x.verdict === 'STALE' || x.verdict === 'DIVERGENT' || x.verdict === 'NO_CONSENSUS') { t.attention++; }
+      else if (x.verdict === 'DIFFERENT_UNIT') { t.unit++; }
+      else if (x.verdict === 'NO_PEERS' || x.verdict === 'NO_PRICE') { t.nothing++; }
+    });
+    return t;
+  }
+
+  function tallyText(t) {
+    return t.attention + ' ' + (t.attention === 1 ? 'needs' : 'need') + ' attention · ' + t.unit + ' in another unit · ' + t.nothing + ' with nothing to compare.';
+  }
+
   function render(s, d) {
     var ui = s.ui;
     s.openRows = {};
@@ -209,11 +231,12 @@
     }
     var data = d.data;
     var rows;
+    var hitSym = null;
     if (data.kind === 'wallet') {
       var w = data.wallet;
       rows = rowsFromWallet(w);
       var total = w.positionsTotal || w.positions.length;
-      var flagged = w.positions.filter(function (p) { return p.verdict !== 'SAME_UNIT'; }).length;
+      var tally = countKinds(w.positions);
       var where = w.kind === 'solana' ? 'Solana' : w.chainsRead.length + ' EVM chains';
       var shown = w.complete ? '' : 'Not read: ' + w.unread.map(function (u) { return CHAIN[u.chainKey] || u.chainKey; }).join(', ') + '. Holdings there are unknown.';
       if (!w.positions.length) {
@@ -223,35 +246,42 @@
       ui.sum.innerHTML = '';
       ui.sum.appendChild(document.createTextNode('wallet '));
       ui.sum.appendChild(el('b', '', shortAddr(w.owner)));
-      ui.sum.appendChild(document.createTextNode(' · ' + total + ' positions read on ' + where + ' · ' + flagged + ' not plainly the same unit. '));
+      ui.sum.appendChild(document.createTextNode(' · ' + plural(total, 'position') + ' read on ' + where + ' · ' + tallyText(tally) + ' '));
       if (shown) { ui.sum.appendChild(el('span', 'lg-sum-x', shown)); }
       ui.caption.textContent = 'Positions of wallet ' + shortAddr(w.owner) + ', sorted most serious first';
       ui.colC.textContent = 'Chain'; ui.colA.textContent = 'Amount'; ui.colX.textContent = 'Value';
       setStats(s, [
-        { value: total, label: 'positions read' },
-        { value: flagged, label: 'not plainly the same unit', warn: flagged > 0 },
-        { value: w.chainsRead.length, label: w.kind === 'solana' ? 'chain read' : 'EVM chains read' }
+        { value: total, label: total === 1 ? 'position read' : 'positions read' },
+        { value: tally.attention, label: tally.attention === 1 ? 'needs attention' : 'need attention', warn: tally.attention > 0 },
+        { value: tally.unit, label: 'in another unit' }
       ]);
     } else {
       var a = data.assets[0];
       if (!a) { showNote(s, 'No tokenized asset or wrapper token named ' + data.query + ' on CoinMarketCap.'); return; }
       if (!a.consensus) { a = Object.assign({}, a, { consensus: { price: null, agreeing: 0, priced: a.wrappers.filter(function (x) { return x.price != null; }).length } }); }
       rows = rowsFromAsset(a);
-      var off = a.wrappers.filter(function (x) { return x.verdict !== 'SAME_UNIT' && x.verdict !== 'THIN'; }).length;
+      if (data.query && data.query !== a.symbol.toUpperCase()) { hitSym = data.query; }
+      var tallyA = countKinds(a.wrappers);
       ui.sum.innerHTML = '';
       ui.sum.appendChild(el('b', '', a.symbol));
-      ui.sum.appendChild(document.createTextNode(' · ' + a.name + ' · ' + a.wrappers.length + ' wrappers · ' + (a.consensus.price == null ? 'no consensus price.' : 'consensus ' + money(a.consensus.price) + ', where ' + a.consensus.agreeing + ' of ' + a.consensus.priced + ' priced wrappers agree.')));
+      ui.sum.appendChild(document.createTextNode(' · ' + a.name + ' · ' + plural(a.wrappers.length, 'wrapper') + ' · ' + (a.consensus.price == null ? 'no consensus price' : 'consensus ' + money(a.consensus.price) + ', where ' + a.consensus.agreeing + ' of ' + a.consensus.priced + ' priced wrappers agree') + ' · ' + tallyText(tallyA)));
       ui.caption.textContent = 'Wrappers of ' + a.symbol + ', sorted most serious first';
       ui.colC.textContent = 'Issuer'; ui.colA.textContent = 'Ratio'; ui.colX.textContent = 'Price';
       setStats(s, [
-        { value: a.wrappers.length, label: 'wrappers of ' + a.symbol },
-        { value: off, label: 'off the consensus or unpriced', warn: off > 0 },
-        { value: a.consensus.agreeing, label: 'agree on the price' }
+        { value: a.wrappers.length, label: (a.wrappers.length === 1 ? 'wrapper of ' : 'wrappers of ') + a.symbol },
+        { value: tallyA.attention, label: tallyA.attention === 1 ? 'needs attention' : 'need attention', warn: tallyA.attention > 0 },
+        { value: tallyA.unit, label: 'in another unit' }
       ]);
       renderAvg(s, a);
     }
     s.rowsData = rows;
     rows.forEach(function (r, i) { ui.rows.appendChild(buildRow(s, r, i, i >= FIRST_ROWS)); });
+    if (hitSym) {
+      var hitAt = -1;
+      rows.forEach(function (r, i) { if (hitAt < 0 && r.sym.toUpperCase() === hitSym) { hitAt = i; } });
+      var hitTr = hitAt >= 0 ? qa('.lg-row', ui.rows)[hitAt] : null;
+      if (hitTr) { hitTr.hidden = false; hitTr.classList.add('is-hit'); toggleRow(s, hitTr, true); }
+    }
     if (rows.length > FIRST_ROWS) {
       ui.more.hidden = false;
       ui.more.textContent = 'Show all ' + rows.length + ' rows';
@@ -312,7 +342,8 @@
     left.appendChild(ev);
     var facts = el('div', 'lg-facts');
     if (r.verdict === 'UNRELIABLE_PRICE') { facts.appendChild(el('p', 'is-bad', 'Value ' + r.valueText + ' cannot be trusted: the CoinMarketCap price for this token does not hold a level.')); }
-    if (r.unit) { facts.appendChild(el('p', 'is-warn', 'Unit: ' + r.unit.label + '.')); }
+    if (r.unit) { facts.appendChild(el('p', 'is-unit', 'Unit: ' + r.unit.label + (r.history ? '. CoinMarketCap prices it per token, so the value of a holding stands.' : '.'))); }
+    if (r.balanceScale) { facts.appendChild(el('p', '', 'This token scales the balance a wallet shows by ' + ratioFmt(r.balanceScale) + '; the value here uses the raw balance where CoinMarketCap prices the raw token.')); }
     if (r.inUnits != null) { facts.appendChild(el('p', '', 'In the unit the other wrappers use: ' + amountFmt(r.inUnits) + ' ' + r.asset + '.')); }
     if (r.ratio != null) { facts.appendChild(el('p', '', 'Today against consensus: ' + ratioFmt(r.ratio) + '.')); }
     if (facts.childNodes.length) { left.appendChild(facts); }
@@ -357,7 +388,7 @@
       t.textContent = ratioFmt(l[0]);
       svg.appendChild(t);
     });
-    var col = verdict === 'UNRELIABLE_PRICE' ? '#ff6b5b' : (verdict === 'SAME_UNIT' ? '#7cf29a' : '#f2c14e');
+    var col = verdict === 'UNRELIABLE_PRICE' ? '#ff6b5b' : (verdict === 'SAME_UNIT' ? '#7cf29a' : (verdict === 'DIFFERENT_UNIT' ? '#8ab4f8' : '#f2c14e'));
     var dStr = r.map(function (v, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); }).join(' ');
     svg.appendChild(svgEl('path', { d: dStr, fill: 'none', stroke: col, 'stroke-width': '2', 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke' }));
     r.forEach(function (v, i) {
@@ -380,7 +411,7 @@
     var track = el('span', 'lg-rbar-track');
     var band = el('span', 'lg-rbar-band'); band.style.left = pct(med * 0.75); band.style.width = 'calc(' + pct(med * 1.25) + ' - ' + pct(med * 0.75) + ')';
     var span = el('span', 'lg-rbar-span'); span.style.left = pct(h.min); span.style.width = 'max(3px, calc(' + pct(h.max) + ' - ' + pct(h.min) + '))';
-    if (verdict === 'UNRELIABLE_PRICE') { span.style.background = '#ff6b5b'; } else if (verdict === 'STALE' || verdict === 'DIFFERENT_UNIT') { span.style.background = '#f2c14e'; }
+    if (verdict === 'UNRELIABLE_PRICE') { span.style.background = '#ff6b5b'; } else if (verdict === 'DIFFERENT_UNIT') { span.style.background = '#8ab4f8'; } else if (verdict === 'STALE') { span.style.background = '#f2c14e'; }
     var m = el('span', 'lg-rbar-med'); m.style.left = pct(med);
     box.appendChild(track); box.appendChild(band); box.appendChild(span); box.appendChild(m);
     var l1 = el('span', 'lg-rbar-lab is-l', 'min ' + ratioFmt(h.min)); l1.style.left = '0';
@@ -396,7 +427,7 @@
     var box = s.ui.avg;
     box.replaceChildren();
     var c = a.cmcAverage;
-    if (!c || c.value == null) { return; }
+    if (!c || c.value == null || c.ratio == null || a.consensus.price == null) { return; }
     var k1 = el('div');
     k1.appendChild(el('p', 'lg-avg-k', 'CMC average_tokenized_price'));
     k1.appendChild(el('p', 'lg-avg-v' + (c.misleading ? ' is-warn' : ''), money(c.value)));
@@ -432,6 +463,7 @@
     ui.more.hidden = true;
     ui.avg.hidden = true;
     ui.sum.textContent = 'No result.';
+    ui.stats.replaceChildren();
     ui.note.textContent = text;
     ui.note.hidden = false;
   }
@@ -455,7 +487,10 @@
     s.ui.note.hidden = true;
     if (result) { result.setAttribute('aria-busy', 'true'); }
     return api('check?q=' + encodeURIComponent(t)).then(function (j) {
-      if (state === s && seq === s.seq) { render(s, j); }
+      if (state === s && seq === s.seq) {
+        render(s, j);
+        try { history.replaceState(null, '', location.pathname + '?q=' + encodeURIComponent(t)); } catch (err) { console.error(err); }
+      }
     }, function (err) {
       if (state === s && seq === s.seq) { showNote(s, err.message); }
     }).then(function () {
@@ -592,9 +627,9 @@
     }
     var A = series(nf), K = series(kl);
     svg.appendChild(svgEl('rect', { x: L, y: Y(K.med * 1.25), width: W - L - R, height: Y(K.med * 0.75) - Y(K.med * 1.25), fill: 'rgba(242,193,78,0.06)' }));
-    var pk = svgEl('path', { fill: 'none', stroke: '#f2c14e', 'stroke-width': '3', 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke' });
+    var pk = svgEl('path', { fill: 'none', stroke: '#8ab4f8', 'stroke-width': '3', 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke' });
     var pa = svgEl('path', { fill: 'none', stroke: '#ff6b5b', 'stroke-width': '3', 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke' });
-    var hk = svgEl('rect', { width: 12, height: 12, fill: '#f2c14e' });
+    var hk = svgEl('rect', { width: 12, height: 12, fill: '#8ab4f8' });
     var ha = svgEl('rect', { width: 12, height: 12, fill: '#ff6b5b' });
     var cursor = svgEl('line', { y1: T, y2: H - B, stroke: '#c9d1d9', 'stroke-width': '1', 'stroke-dasharray': '3 5', 'vector-effect': 'non-scaling-stroke' });
     svg.appendChild(cursor); svg.appendChild(pk); svg.appendChild(pa); svg.appendChild(hk); svg.appendChild(ha);
@@ -698,7 +733,7 @@
       words.forEach(function (w, i) {
         if (i) { t.appendChild(document.createTextNode(' · ')); }
         var txt = w[1] + ' ' + LONG[w[0]];
-        if (w[0] === 'DIFFERENT_UNIT' || w[0] === 'STALE') { t.appendChild(el('b', '', txt)); } else if (w[0] === 'UNRELIABLE_PRICE') { t.appendChild(el('b', 'is-bad', txt)); } else { t.appendChild(document.createTextNode(txt)); }
+        if (w[0] === 'DIFFERENT_UNIT') { t.appendChild(el('b', 'is-unit', txt)); } else if (w[0] === 'STALE') { t.appendChild(el('b', '', txt)); } else if (w[0] === 'UNRELIABLE_PRICE') { t.appendChild(el('b', 'is-bad', txt)); } else { t.appendChild(document.createTextNode(txt)); }
       });
       barBox.appendChild(t);
       li.appendChild(barBox);
@@ -786,7 +821,9 @@
       s.ro.observe(q('.lg-cmd', root));
       s.ro.observe(q('.lg-head', root));
     }
-    run(s, DEFAULT_Q);
+    var first = initialQuery();
+    s.ui.input.value = first;
+    run(s, first);
     updateCaret(s);
     return Promise.all([soft(api('check?q=KLAC')), soft(api('check?q=NFLX')), soft(api('issuers')), soft(api('summary'))]).then(function (res) {
       if (state !== s) { return null; }

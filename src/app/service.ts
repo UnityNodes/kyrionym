@@ -199,7 +199,9 @@ export function createService(deps: ServiceDeps): Service {
     },
     issuers: async () => {
       const [{ reports, quotes: q }, list] = await Promise.all([currentReports(), issuerList.get()]);
-      const issuers = list.value.map((i) => toIssuerSummary(i, reports)).sort((a, b) => b.flagged - a.flagged || b.wrappersPriced - a.wrappersPriced);
+      const issuers = list.value
+        .map((i) => toIssuerSummary(i, reports))
+        .sort((a, b) => b.flagged - a.flagged || (b.verdicts.DIFFERENT_UNIT ?? 0) - (a.verdicts.DIFFERENT_UNIT ?? 0) || b.wrappersPriced - a.wrappersPriced);
       return { asOf: new Date(q.fetchedAt).toISOString(), issuers };
     },
     issuer: async (issuerId) => {

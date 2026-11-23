@@ -257,7 +257,7 @@ describe("createService", () => {
     const scorecard = await service().issuers();
     const vnx = scorecard.issuers.find((i) => i.issuerId === "i-vnx");
     assert.equal(vnx?.verdicts.DIFFERENT_UNIT, 1);
-    assert.equal(vnx?.flagged, 1);
+    assert.equal(vnx?.flagged, 0);
     const paxos = scorecard.issuers.find((i) => i.issuerId === "i-paxos");
     assert.equal(paxos?.flagged, 0);
     assert.equal(scorecard.issuers[0]?.issuerId, "i-vnx");

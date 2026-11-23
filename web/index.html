@@ -90,6 +90,7 @@
             <button type="button" class="lg-more" data-more hidden></button>
             <p class="lg-hint">Open a row with a click or Enter. Arrow keys move between rows.</p>
           </div>
+          <p class="lg-gloss">Consensus: the price most wrappers of the same asset agree on. ×10 means ten times that price, ×1/31.10 a 31st of it. Every result has its own link: copy the address bar.</p>
           <div class="lg-avg" data-avg hidden></div>
         </div>
       </div>
@@ -98,7 +99,7 @@
     <section class="lg-verdicts" id="verdicts" aria-labelledby="lg-vh">
       <div class="lg-wrap">
         <h2 class="lg-h2" id="lg-vh" data-rv>Four answers. Each one comes with its evidence.</h2>
-        <p class="lg-sub" data-rv>Every one of the <span data-live="assets">915</span> tokenized assets on CoinMarketCap with tokens: <span data-live="wrappers">1,814</span> wrapper tokens, <span data-live="withHistory">751</span> with 30 days of history. The examples are from the audit of 23 Nov 2026; the counts are today's.</p>
+        <p class="lg-sub" data-rv>Every one of the <span data-live="assets">915</span> tokenized assets on CoinMarketCap with tokens: <span data-live="wrappers">1,814</span> wrapper tokens, <span data-live="withHistory">751</span> with 30 days of history. <span data-live="verdicts.NO_PRICE">897</span> wrappers have no price on CoinMarketCap and get no verdict. The examples are from the audit of 23 Nov 2026; the counts are today's.</p>
 
         <ol class="lg-vlist">
           <li class="lg-vrow t-same" data-rv>
@@ -112,9 +113,9 @@
           <li class="lg-vrow t-diff" data-rv>
             <div class="lg-vname">
               <svg class="lg-vshape" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8 14.2 8 8 14.2 1.8 8Z"></path><path d="M8 5.4 10.6 8 8 10.6 5.4 8Z"></path></svg>
-              <h3>Different unit</h3>
+              <h3>Other unit</h3>
             </div>
-            <p class="lg-vtext">CGO (Comtech Gold) at $116 while the other gold tokens sit at $3,603: it is priced per gram, not per troy ounce, and the ratio held on 30 of 30 days. VNXAU the same. KLACon (Ondo) holds at 10x the other KLA tokens; SNDKon (Ondo) at 8x; NOWon (Ondo) at 5x.</p>
+            <p class="lg-vtext">Not a fault, but worth knowing. CGO (Comtech Gold) is one gram of gold where the others are one troy ounce: $116 against $3,603, steady on 30 of 30 days. Ondo tokens kept their share count through stock splits, so one KLACon is 10 KLA shares, one SNDKon 8, one NOWon 5. CoinMarketCap prices them per token, so the value of a holding stands.</p>
             <p class="lg-vbig"><span data-count="11" data-live-count="verdicts.DIFFERENT_UNIT">11</span><small>wrappers today</small></p>
           </li>
           <li class="lg-vrow t-bad" data-rv>
@@ -122,7 +123,7 @@
               <svg class="lg-vshape" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2 14.5 13.5h-13Z"></path><path d="M8 6.5v3.2"></path><path d="M8 11.8v.1"></path></svg>
               <h3>Unreliable price</h3>
             </div>
-            <p class="lg-vtext">NFLXon (Ondo) jumped between about 3.5x and 10x the other Netflix tokens over 30 days; today it happens to read 9x. A one day snapshot would call it a clean 10 : 1 unit. It is not.</p>
+            <p class="lg-vtext">NFLXon (Ondo) is 10 Netflix shares. On CoinMarketCap it reads about 10x the other Netflix tokens on every Saturday and Sunday and about 4x on weekdays, so the dollar value a tracker shows for it is wrong most of the week. A one day snapshot would call it a clean 10 : 1 unit, or miss it.</p>
             <p class="lg-vbig"><span data-count="7" data-live-count="verdicts.UNRELIABLE_PRICE">7</span><small>wrappers today</small></p>
           </li>
           <li class="lg-vrow t-stale" data-rv>
@@ -157,12 +158,12 @@
           <li data-rv>
             <span class="lg-pn" aria-hidden="true">03</span>
             <h3>A unit</h3>
-            <p>A ratio that held: 31.1035 grams per troy ounce, 10, 100, 1000, or a whole share ratio 2 to 20.</p>
+            <p>A ratio that held: 31.1035 grams per troy ounce, 32.1507 troy ounces per kilogram, 28.3495 grams per ounce, 10, 100, 1000, or a whole share ratio 2 to 20.</p>
           </li>
           <li data-rv>
             <span class="lg-pn" aria-hidden="true">04</span>
             <h3>Unreliable</h3>
-            <p>The price left its usual level on 3 or more days and the token itself jumped by more than 25% from one day to the next at least twice.</p>
+            <p>Off the others today, its price left its usual level on 3 or more days, and the token itself jumped by more than 25% from one day to the next at least twice. A weekday and weekend split is named when it shows.</p>
           </li>
           <li data-rv>
             <span class="lg-pn" aria-hidden="true">05</span>
@@ -231,10 +232,10 @@
       <div class="lg-wrap">
         <div class="lg-iss-head">
           <h2 class="lg-h2" id="lg-ih" data-rv>Issuers, flagged count first</h2>
-          <p class="lg-sub" data-rv>Every priced wrapper per issuer, split by verdict.</p>
+          <p class="lg-sub" data-rv>Every priced wrapper per issuer, split by verdict. Flagged means unreliable, stale or divergent; another unit is counted apart, because it is not a fault.</p>
         </div>
         <ul class="lg-legend" aria-label="Legend" data-rv>
-          <li class="k-diff">Different unit</li>
+          <li class="k-diff">Other unit</li>
           <li class="k-bad">Unreliable price</li>
           <li class="k-stale">Stale</li>
           <li class="k-thin">Thin</li>
