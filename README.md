@@ -116,7 +116,7 @@ And what Kyrionym makes of the CGO line (from `GET /api/check?q=GOLD`):
 | Work | Cost |
 |---|---|
 | All quotes (map is free) | 4 credits, refreshed every 5 minutes on demand |
-| 30 days of history for every comparable wrapper | about 225 credits, refreshed every 6 hours |
+| 30 days of history for every comparable wrapper | about 225 credits, refreshed once a day (closes are daily) |
 | Contract addresses of every wrapper | 19 credits, refreshed daily |
 | A wallet or symbol check | 0 credits: served from the caches above |
 

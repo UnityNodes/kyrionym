@@ -12,7 +12,7 @@ import type { Chain, ChainReader } from "./wallet/types.ts";
 
 const QUOTE_TTL_MS = 5 * 60 * 1000;
 const INDEX_TTL_MS = 24 * 60 * 60 * 1000;
-const HISTORY_TTL_MS = 6 * 60 * 60 * 1000;
+const HISTORY_TTL_MS = 24 * 60 * 60 * 1000;
 const CHECKS_PER_MINUTE = 20;
 const DEFAULT_PORT = 8787;
 const REQUEST_TIMEOUT_MS = 30_000;
