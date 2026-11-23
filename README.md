@@ -23,6 +23,8 @@ Audit of all 915 tokenized assets with tokens on 23 Nov 2026 (1,820 wrapper toke
 | Stale | 8 | TSLA on Hyperliquid Assets at $201.96 while the other Tesla tokens sit near $360, with no trades. |
 | Same unit | 535 | XAUt and PAXG within 0.1% of the gold consensus. |
 
+The live page counts today's prices, so its numbers can differ from this snapshot by a wrapper or two. TQQQX (Backed) is the usual one: it sits right at the 25% edge of the consensus (about $35.85 against $44.91) and its own 30-day price ranges from half the others to level with them, so it moves between same unit and unreliable price as the quotes tick.
+
 Every flagged wrapper was checked against what its issuer says one token is and against the stock split filings; [docs/AUDIT.md](docs/AUDIT.md) lists the results.
 
 Two findings sit under the verdicts:
