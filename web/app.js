@@ -5,6 +5,7 @@
   var DEFAULT_Q = '0x9642b23Ed1E01Df1092B92641051881a322F5D4E';
   var FIRST_ROWS = 12;
   var WALLET = /^(0x[0-9a-fA-F]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})$/;
+  var SYMBOL = /^[A-Za-z0-9][A-Za-z0-9.\-]{0,19}$/;
   var RANK = { UNRELIABLE_PRICE: 0, DIFFERENT_UNIT: 1, STALE: 2, DIVERGENT: 3, THIN: 4, NO_PEERS: 5, SAME_UNIT: 6, NO_CONSENSUS: 7, NO_PRICE: 8 };
   var WORD = {
     UNRELIABLE_PRICE: 'Unreliable', DIFFERENT_UNIT: 'Other unit', STALE: 'Stale', DIVERGENT: 'Divergent', THIN: 'Thin',
@@ -481,6 +482,7 @@
     var t = (raw || '').trim();
     markChips(s, t);
     if (!t) { showNote(s, 'Paste a wallet address or a symbol, or pick one of the demo inputs.'); return Promise.resolve(); }
+    if (!WALLET.test(t) && (/^0x/i.test(t) || !SYMBOL.test(t))) { showNote(s, 'Enter a wallet address (0x… or a Solana address) or a symbol such as GOLD or NFLXon.'); return Promise.resolve(); }
     var seq = ++s.seq;
     var result = q('.lg-result', s.root);
     s.ui.sum.textContent = WALLET.test(t) ? 'Reading the wallet on 13 EVM chains and Solana.' : 'Reading ' + t.toUpperCase() + '.';

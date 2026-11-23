@@ -171,7 +171,7 @@ pnpm test
 pnpm typecheck
 ```
 
-190 tests; line coverage of `src` is 97%.
+199 tests; line coverage of `src` is 97%.
 
 ### HTTP API
 
