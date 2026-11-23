@@ -1,0 +1,877 @@
+{
+ "status": {
+  "timestamp": "2026-11-23T07:47:40.755Z",
+  "error_code": 0,
+  "error_message": null,
+  "elapsed": 36,
+  "credit_count": 1,
+  "notice": null
+ },
+ "data": {
+  "20245": {
+   "id": 20245,
+   "name": "Comtech Gold",
+   "symbol": "CGO",
+   "category": "token",
+   "description": "Comtech Gold (CGO) is a cryptocurrency launched in 2022and operates on the XDC Network platform. Comtech Gold has a current supply of 141,000. The last known price of Comtech Gold is 116.30206064 USD and is up 3.26 over the last 24 hours. It is currently trading on 19 active market(s) with $747,806.13 traded over the last 24 hours. More information can be found at https://www.comtechgold.com/.",
+   "slug": "comtech-gold",
+   "logo": "https://s2.coinmarketcap.com/static/img/coins/64x64/20245.png",
+   "subreddit": "ComTechGold",
+   "notice": "",
+   "tags": [
+    "tokenized-gold",
+    "xdc-ecosystem",
+    "real-world-assets-protocols",
+    "tokenized-assets",
+    "tokenized-commodities"
+   ],
+   "tag-names": [
+    "Tokenized Gold",
+    "XDC Ecosystem",
+    "Real World Assets Protocols",
+    "Tokenized Assets",
+    "Tokenized commodities"
+   ],
+   "tag-groups": [
+    "CATEGORY",
+    "PLATFORM",
+    "CATEGORY",
+    "CATEGORY",
+    "CATEGORY"
+   ],
+   "urls": {
+    "website": [
+     "https://www.comtechgold.com/"
+    ],
+    "twitter": [
+     "https://twitter.com/ComTechOfficial"
+    ],
+    "message_board": [
+     "https://medium.com/@comtech"
+    ],
+    "chat": [
+     "https://discord.gg/T6wNqjXpt2"
+    ],
+    "facebook": [],
+    "explorer": [
+     "https://xdc.blocksscan.io/tokens/0x8f9920283470F52128bF11B0c14E798bE704fD15",
+     "https://xdcscan.com/token/0x8f9920283470f52128bf11b0c14e798be704fd15"
+    ],
+    "reddit": [
+     "https://reddit.com/r/ComTechGold"
+    ],
+    "technical_doc": [
+     "https://www.comtechgold.com/assets/whitepaper/cgo_whitepaper_v1.pdf"
+    ],
+    "source_code": [
+     "https://github.com/ComTechGold"
+    ],
+    "announcement": [
+     "https://t.me/ComTechGold"
+    ]
+   },
+   "platform": {
+    "id": "2634",
+    "name": "XDC Network",
+    "symbol": "XDC",
+    "slug": "xdc-network",
+    "token_address": "0x8f9920283470F52128bF11B0c14E798bE704fD15"
+   },
+   "date_added": "2022-05-23T15:26:29.000Z",
+   "twitter_username": "ComTechOfficial",
+   "is_hidden": 0,
+   "date_launched": "2022-05-22T00:00:00.000Z",
+   "contract_address": [
+    {
+     "contract_address": "0x8f9920283470F52128bF11B0c14E798bE704fD15",
+     "platform": {
+      "name": "XDC Network",
+      "coin": {
+       "id": "2634",
+       "name": "XDC Network",
+       "symbol": "XDC",
+       "slug": "xdc-network"
+      }
+     }
+    }
+   ],
+   "self_reported_circulating_supply": 124000,
+   "self_reported_tags": [
+    "Real World Assets Protocols"
+   ],
+   "self_reported_market_cap": 14433306.58403477,
+   "infinite_supply": false
+  },
+  "4705": {
+   "id": 4705,
+   "name": "PAX Gold",
+   "symbol": "PAXG",
+   "category": "token",
+   "description": "PAX Gold (PAXG) is a cryptocurrency launched in 2019and operates on the Ethereum platform. PAX Gold has a current supply of 447,353.376842. The last known price of PAX Gold is 3,614.23982093 USD and is up 2.37 over the last 24 hours. It is currently trading on 440 active market(s) with $115,171,014.41 traded over the last 24 hours. More information can be found at https://www.paxg.com/.",
+   "slug": "pax-gold",
+   "logo": "https://s2.coinmarketcap.com/static/img/coins/64x64/4705.png",
+   "subreddit": "",
+   "notice": "",
+   "tags": [
+    "ethereum-ecosystem",
+    "tokenized-gold",
+    "real-world-assets-protocols",
+    "binance-ecosystem",
+    "binance-listing",
+    "tokenized-assets",
+    "tokenized-commodities"
+   ],
+   "tag-names": [
+    "Ethereum Ecosystem",
+    "Tokenized Gold",
+    "Real World Assets Protocols",
+    "Binance Ecosystem",
+    "Binance Listing",
+    "Tokenized Assets",
+    "Tokenized commodities"
+   ],
+   "tag-groups": [
+    "PLATFORM",
+    "CATEGORY",
+    "CATEGORY",
+    "CATEGORY",
+    "CATEGORY",
+    "CATEGORY",
+    "CATEGORY"
+   ],
+   "urls": {
+    "website": [
+     "https://www.paxg.com/"
+    ],
+    "twitter": [
+     "https://twitter.com/paxosglobal"
+    ],
+    "message_board": [
+     "https://www.paxos.com/blog/pax-gold-the-safest-way-to-own-gold-today"
+    ],
+    "chat": [
+     "https://www.linkedin.com/company/paxos"
+    ],
+    "facebook": [],
+    "explorer": [
+     "https://etherscan.io/token/0x45804880de22913dafe09f4980848ece6ecbaf78",
+     "https://solscan.io/token/5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+     "https://www.oklink.com/eth/token/0x45804880de22913dafe09f4980848ece6ecbaf78"
+    ],
+    "reddit": [],
+    "technical_doc": [
+     "https://www.paxos.com/pax-gold"
+    ],
+    "source_code": [
+     "https://github.com/paxosglobal/paxos-gold-contract"
+    ],
+    "announcement": [
+     "https://www.paxos.com/newsroom/paxos-launches-pax-gold-physical-gold-on-the-blockchain"
+    ]
+   },
+   "platform": {
+    "id": "1027",
+    "name": "Ethereum",
+    "symbol": "ETH",
+    "slug": "ethereum",
+    "token_address": "0x45804880de22913dafe09f4980848ece6ecbaf78"
+   },
+   "date_added": "2019-09-26T00:00:00.000Z",
+   "twitter_username": "paxosglobal",
+   "is_hidden": 0,
+   "date_launched": "2019-09-05T00:00:00.000Z",
+   "contract_address": [
+    {
+     "contract_address": "0x45804880de22913dafe09f4980848ece6ecbaf78",
+     "platform": {
+      "name": "Ethereum",
+      "coin": {
+       "id": "1027",
+       "name": "Ethereum",
+       "symbol": "ETH",
+       "slug": "ethereum"
+      }
+     }
+    }
+   ],
+   "self_reported_tags": [
+    "Commodities",
+    "Ethereum Ecosystem",
+    "Solana Ecosystem",
+    "Tokenized Gold",
+    "Real World Assets Protocols"
+   ],
+   "infinite_supply": true
+  },
+  "22492": {
+   "id": 22492,
+   "name": "VNX Gold",
+   "symbol": "VNXAU",
+   "category": "token",
+   "description": "VNX Gold (VNXAU) is a cryptocurrency launched in 2021and operates on the Ethereum platform. VNX Gold has a current supply of 44,000 with 42,100 in circulation. The last known price of VNX Gold is 115.84888686 USD and is up 0.76 over the last 24 hours. It is currently trading on 41 active market(s) with $3,828.12 traded over the last 24 hours. More information can be found at https://vnx.li/.",
+   "slug": "vnx-gold",
+   "logo": "https://s2.coinmarketcap.com/static/img/coins/64x64/22492.png",
+   "subreddit": "",
+   "notice": "",
+   "tags": [
+    "commodities",
+    "ethereum-ecosystem",
+    "asset-backed-token",
+    "stellar-ecosystem",
+    "solana-ecosystem",
+    "tezos-ecosystem",
+    "tokenized-gold",
+    "real-world-assets-protocols",
+    "base-ecosystem",
+    "q-blockchain-ecosystem",
+    "tokenized-assets",
+    "tokenized-commodities",
+    "etherlink-ecosystem"
+   ],
+   "tag-names": [
+    "Commodities",
+    "Ethereum Ecosystem",
+    "Asset-Backed Token",
+    "Stellar Ecosystem",
+    "Solana Ecosystem",
+    "Tezos Ecosystem",
+    "Tokenized Gold",
+    "Real World Assets Protocols",
+    "Base Ecosystem",
+    "Q Blockchain Ecosystem",
+    "Tokenized Assets",
+    "Tokenized commodities",
+    "Etherlink Ecosystem"
+   ],
+   "tag-groups": [
+    "INDUSTRY",
+    "PLATFORM",
+    "PLATFORM",
+    "PLATFORM",
+    "PLATFORM",
+    "PLATFORM",
+    "CATEGORY",
+    "CATEGORY",
+    "PLATFORM",
+    "PLATFORM",
+    "CATEGORY",
+    "CATEGORY",
+    "PLATFORM"
+   ],
+   "urls": {
+    "website": [
+     "https://vnx.li/"
+    ],
+    "twitter": [
+     "https://twitter.com/VNX_Platform"
+    ],
+    "message_board": [
+     "https://vnx.li/blog/"
+    ],
+    "chat": [
+     "https://t.me/vnx_li"
+    ],
+    "facebook": [
+     "https://www.facebook.com/vnx.io"
+    ],
+    "explorer": [
+     "https://etherscan.io/token/0x6d57b2e05f26c26b549231c866bdd39779e4a488",
+     "https://solscan.io/token/9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+     "https://basescan.org/token/0xAc3FE22294beaED9d1FD752323a6d06D12Ff3098"
+    ],
+    "reddit": [],
+    "technical_doc": [
+     "https://vnx.gitbook.io/vnx-platform/vnx-gold"
+    ],
+    "source_code": [
+     "https://gitlab.com/vnx/smart-contracts/ethereum-contracts/-/tree/master/contracts"
+    ],
+    "announcement": [
+     "https://t.me/vnx_li"
+    ]
+   },
+   "platform": {
+    "id": "1027",
+    "name": "Ethereum",
+    "symbol": "ETH",
+    "slug": "ethereum",
+    "token_address": "0x6d57B2E05F26C26b549231c866bdd39779e4a488"
+   },
+   "date_added": "2022-11-01T05:09:43.000Z",
+   "twitter_username": "VNX_Platform",
+   "is_hidden": 0,
+   "date_launched": "2021-12-14T00:00:00.000Z",
+   "contract_address": [
+    {
+     "contract_address": "0x6d57B2E05F26C26b549231c866bdd39779e4a488",
+     "platform": {
+      "name": "Ethereum",
+      "coin": {
+       "id": "1027",
+       "name": "Ethereum",
+       "symbol": "ETH",
+       "slug": "ethereum"
+      }
+     }
+    },
+    {
+     "contract_address": "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+     "platform": {
+      "name": "Solana",
+      "coin": {
+       "id": "5426",
+       "name": "Solana",
+       "symbol": "SOL",
+       "slug": "solana"
+      }
+     }
+    },
+    {
+     "contract_address": "VNXAU-GCKIYYQVIFBIFDRN7BNDNHL3UZSFHT5NHDAISG2N3MWCZY3WNXL3LXN3",
+     "platform": {
+      "name": "Stellar",
+      "coin": {
+       "id": "512",
+       "name": "Stellar",
+       "symbol": "XLM",
+       "slug": "stellar"
+      }
+     }
+    },
+    {
+     "contract_address": "KT1LSH97386CURN9FgRNqdQJoHaHY6e1vxUv",
+     "platform": {
+      "name": "Tezos",
+      "coin": {
+       "id": "2011",
+       "name": "Tezos",
+       "symbol": "XTZ",
+       "slug": "tezos"
+      }
+     }
+    },
+    {
+     "contract_address": "0xe4fadbbf24f118b1e63d65f1aac2a825a07f7619",
+     "platform": {
+      "name": "Q Blockchain",
+      "coin": {
+       "id": "1027",
+       "name": "Ethereum",
+       "symbol": "ETH",
+       "slug": "ethereum"
+      }
+     }
+    },
+    {
+     "contract_address": "0xac3fe22294beaed9d1fd752323a6d06d12ff3098",
+     "platform": {
+      "name": "Base",
+      "coin": {
+       "id": "27716",
+       "name": "Base",
+       "symbol": "-",
+       "slug": "base"
+      }
+     }
+    },
+    {
+     "contract_address": "0x93F5475da60143C50e8bE3fED10c143B0CF8b9E9",
+     "platform": {
+      "name": "Etherlink",
+      "coin": {
+       "id": "2011",
+       "name": "Tezos",
+       "symbol": "XTZ",
+       "slug": "tezos"
+      }
+     }
+    }
+   ],
+   "self_reported_circulating_supply": 44000,
+   "self_reported_tags": [
+    "Commodities",
+    "Ethereum Ecosystem",
+    "Stellar Ecosystem",
+    "Solana Ecosystem",
+    "Polygon Ecosystem",
+    "Tezos Ecosystem",
+    "Tokenized Gold",
+    "Base Ecosystem",
+    "Q Blockchain Ecosystem",
+    "Tokenized Assets"
+   ],
+   "self_reported_market_cap": 5097351.021768848,
+   "infinite_supply": true
+  },
+  "38032": {
+   "id": 38032,
+   "name": "Netflix Tokenized Stock (Ondo)",
+   "symbol": "NFLXon",
+   "category": "token",
+   "description": "Netflix Tokenized Stock (Ondo) (NFLXon) is a cryptocurrency and operates on the Ethereum platform. Netflix Tokenized Stock (Ondo) has a current supply of 1,363.50487315. The last known price of Netflix Tokenized Stock (Ondo) is 575.56090226 USD and is up 0.62 over the last 24 hours. It is currently trading on 24 active market(s) with $1,698,184.36 traded over the last 24 hours. More information can be found at https://app.ondo.finance/assets/nflxon.",
+   "slug": "netflix-tokenized-stock-ondo",
+   "logo": "https://s2.coinmarketcap.com/static/img/coins/64x64/38032.png",
+   "subreddit": "",
+   "notice": "",
+   "tags": [
+    "defi",
+    "ethereum-ecosystem",
+    "tokenized-stock",
+    "solana-ecosystem",
+    "bnb-chain-ecosystem",
+    "binance-alpha",
+    "binance-ecosystem",
+    "tokenized-assets",
+    "hyperevm-ecosystem",
+    "ondo-stocks-ecosystem"
+   ],
+   "tag-names": [
+    "DeFi",
+    "Ethereum Ecosystem",
+    "Tokenized Stock",
+    "Solana Ecosystem",
+    "BNB Chain Ecosystem",
+    "Binance Alpha",
+    "Binance Ecosystem",
+    "Tokenized Assets",
+    "HyperEVM Ecosystem",
+    "Ondo Stocks Ecosystem"
+   ],
+   "tag-groups": [
+    "CATEGORY",
+    "PLATFORM",
+    "CATEGORY",
+    "PLATFORM",
+    "PLATFORM",
+    "CATEGORY",
+    "CATEGORY",
+    "CATEGORY",
+    "PLATFORM",
+    "CATEGORY"
+   ],
+   "urls": {
+    "website": [
+     "https://app.ondo.finance/assets/nflxon"
+    ],
+    "twitter": [
+     "https://twitter.com/ondofinance"
+    ],
+    "message_board": [],
+    "chat": [],
+    "facebook": [],
+    "explorer": [
+     "https://etherscan.io/token/0x032deC3372F25C41EA8054B4987a7c4832CDB338",
+     "https://bscscan.com/token/0x7048f5227b032326cc8dbc53cf3fddd947a2c757",
+     "https://solscan.io/token/g4KnPrxPLeeKkwvDmZFMtYQPM64eHeShbD55vK6ondo",
+     "https://hyperevmscan.io/token/0x81Ebb420a81855f1Bf1B0fF95eCa9d3Bd736ea89"
+    ],
+    "reddit": [],
+    "technical_doc": [],
+    "source_code": [],
+    "announcement": []
+   },
+   "platform": {
+    "id": "1027",
+    "name": "Ethereum",
+    "symbol": "ETH",
+    "slug": "ethereum",
+    "token_address": "0x032deC3372F25C41EA8054B4987a7c4832CDB338"
+   },
+   "date_added": "2025-09-03T10:55:23.000Z",
+   "twitter_username": "ondofinance",
+   "is_hidden": 0,
+   "contract_address": [
+    {
+     "contract_address": "0x032deC3372F25C41EA8054B4987a7c4832CDB338",
+     "platform": {
+      "name": "Ethereum",
+      "coin": {
+       "id": "1027",
+       "name": "Ethereum",
+       "symbol": "ETH",
+       "slug": "ethereum"
+      }
+     }
+    },
+    {
+     "contract_address": "0x7048f5227b032326cc8dbc53cf3fddd947a2c757",
+     "platform": {
+      "name": "BNB Smart Chain (BEP20)",
+      "coin": {
+       "id": "1839",
+       "name": "BNB",
+       "symbol": "BNB",
+       "slug": "bnb"
+      }
+     }
+    },
+    {
+     "contract_address": "g4KnPrxPLeeKkwvDmZFMtYQPM64eHeShbD55vK6ondo",
+     "platform": {
+      "name": "Solana",
+      "coin": {
+       "id": "5426",
+       "name": "Solana",
+       "symbol": "SOL",
+       "slug": "solana"
+      }
+     }
+    },
+    {
+     "contract_address": "0x81Ebb420a81855f1Bf1B0fF95eCa9d3Bd736ea89",
+     "platform": {
+      "name": "HyperEVM",
+      "coin": {
+       "id": "32196",
+       "name": "Hyperliquid",
+       "symbol": "HYPE",
+       "slug": "hyperliquid"
+      }
+     }
+    }
+   ],
+   "infinite_supply": false
+  },
+  "40218": {
+   "id": 40218,
+   "name": "SpaceX tokenized stock (xStock)",
+   "symbol": "SPCXx",
+   "category": "token",
+   "description": "SpaceX tokenized stock (xStock) (SPCXx) is a cryptocurrency and operates on the Solana platform. SpaceX tokenized stock (xStock) has a current supply of 1,710,457.95892477 with 568,568.84365938 in circulation. The last known price of SpaceX tokenized stock (xStock) is 131.9644354 USD and is up 1.79 over the last 24 hours. It is currently trading on 78 active market(s) with $4,967,832.08 traded over the last 24 hours. More information can be found at https://assets.backed.fi/.",
+   "slug": "spacex-tokenized-stock-xtock",
+   "logo": "https://s2.coinmarketcap.com/static/img/coins/64x64/40218.png",
+   "subreddit": "",
+   "notice": "",
+   "tags": [
+    "defi",
+    "ethereum-ecosystem",
+    "tokenized-stock",
+    "solana-ecosystem",
+    "arbitrum-ecosystem",
+    "bnb-chain-ecosystem",
+    "toncoin-ecosystem",
+    "mantle-ecosystem",
+    "x-layer-ecosystem",
+    "tokenized-assets",
+    "xstocks-ecosystem",
+    "hyperevm-ecosystem"
+   ],
+   "tag-names": [
+    "DeFi",
+    "Ethereum Ecosystem",
+    "Tokenized Stock",
+    "Solana Ecosystem",
+    "Arbitrum Ecosystem",
+    "BNB Chain Ecosystem",
+    "Toncoin Ecosystem",
+    "Mantle Ecosystem",
+    "X Layer Ecosystem",
+    "Tokenized Assets",
+    "xStocks Ecosystem",
+    "HyperEVM Ecosystem"
+   ],
+   "tag-groups": [
+    "CATEGORY",
+    "PLATFORM",
+    "CATEGORY",
+    "PLATFORM",
+    "PLATFORM",
+    "PLATFORM",
+    "PLATFORM",
+    "PLATFORM",
+    "PLATFORM",
+    "CATEGORY",
+    "CATEGORY",
+    "PLATFORM"
+   ],
+   "urls": {
+    "website": [
+     "https://assets.backed.fi/"
+    ],
+    "twitter": [
+     "https://twitter.com/xStocksFi"
+    ],
+    "message_board": [],
+    "chat": [
+     "https://t.me/xstocksfi"
+    ],
+    "facebook": [],
+    "explorer": [
+     "https://solscan.io/token/Xs3oZwbHvqis4NYcf4YKWmEia2eC84wSiVrcYcTqpH8",
+     "https://bscscan.com/token/0x68fa48b1c2fe52b3d776e1953e0e782b5044ce28#transactions",
+     "https://etherscan.io/token/0x68fa48b1c2fe52b3d776e1953e0e782b5044ce28",
+     "https://arbiscan.io/token/0x68fa48b1c2fe52b3d776e1953e0e782b5044ce28#transactions"
+    ],
+    "reddit": [],
+    "technical_doc": [
+     "https://docs.xstocks.fi"
+    ],
+    "source_code": [],
+    "announcement": []
+   },
+   "platform": {
+    "id": "5426",
+    "name": "Solana",
+    "symbol": "SOL",
+    "slug": "solana",
+    "token_address": "Xs3oZwbHvqis4NYcf4YKWmEia2eC84wSiVrcYcTqpH8"
+   },
+   "date_added": "2026-06-08T15:32:52.000Z",
+   "twitter_username": "xStocksFi",
+   "is_hidden": 0,
+   "contract_address": [
+    {
+     "contract_address": "Xs3oZwbHvqis4NYcf4YKWmEia2eC84wSiVrcYcTqpH8",
+     "platform": {
+      "name": "Solana",
+      "coin": {
+       "id": "5426",
+       "name": "Solana",
+       "symbol": "SOL",
+       "slug": "solana"
+      }
+     }
+    },
+    {
+     "contract_address": "0x68fa48b1c2fe52b3d776e1953e0e782b5044ce28",
+     "platform": {
+      "name": "Ethereum",
+      "coin": {
+       "id": "1027",
+       "name": "Ethereum",
+       "symbol": "ETH",
+       "slug": "ethereum"
+      }
+     }
+    },
+    {
+     "contract_address": "0x68fa48b1c2fe52b3d776e1953e0e782b5044ce28",
+     "platform": {
+      "name": "Arbitrum",
+      "coin": {
+       "id": "11841",
+       "name": "Arbitrum",
+       "symbol": "ARB",
+       "slug": "arbitrum"
+      }
+     }
+    },
+    {
+     "contract_address": "0x68fa48b1c2fe52b3d776e1953e0e782b5044ce28",
+     "platform": {
+      "name": "Mantle",
+      "coin": {
+       "id": "27075",
+       "name": "Mantle",
+       "symbol": "MNT",
+       "slug": "mantle"
+      }
+     }
+    },
+    {
+     "contract_address": "0x68fa48B1C2FE52b3D776E1953e0E782b5044Ce28",
+     "platform": {
+      "name": "X Layer",
+      "coin": {
+       "id": "3897",
+       "name": "OKB",
+       "symbol": "OKB",
+       "slug": "okb"
+      }
+     }
+    },
+    {
+     "contract_address": "0x68fa48b1c2fe52b3d776e1953e0e782b5044ce28",
+     "platform": {
+      "name": "HyperEVM",
+      "coin": {
+       "id": "32196",
+       "name": "Hyperliquid",
+       "symbol": "HYPE",
+       "slug": "hyperliquid"
+      }
+     }
+    },
+    {
+     "contract_address": "EQAAsfl1a-BA8dSSUX2VpLCveFYzDOLrJX9ll89baSbmvl2V",
+     "platform": {
+      "name": "TON",
+      "coin": {
+       "id": "11419",
+       "name": "Gram (prev. Toncoin)",
+       "symbol": "GRAM",
+       "slug": "gram"
+      }
+     }
+    },
+    {
+     "contract_address": "0x68fa48b1c2fe52b3d776e1953e0e782b5044ce28",
+     "platform": {
+      "name": "BNB Smart Chain (BEP20)",
+      "coin": {
+       "id": "1839",
+       "name": "BNB",
+       "symbol": "BNB",
+       "slug": "bnb"
+      }
+     }
+    }
+   ],
+   "infinite_supply": false
+  },
+  "40131": {
+   "id": 40131,
+   "name": "KLA Corporation tokenized stock (xStock)",
+   "symbol": "KLACx",
+   "category": "token",
+   "description": "KLA Corporation tokenized stock (xStock) (KLACx) is a cryptocurrency and operates on the Solana platform. KLA Corporation tokenized stock (xStock) has a current supply of 427,465.75928041 with 1,936.24951645 in circulation. The last known price of KLA Corporation tokenized stock (xStock) is 131.68996096 USD and is up 1.34 over the last 24 hours. It is currently trading on 3 active market(s) with $1,853.63 traded over the last 24 hours. More information can be found at https://assets.backed.fi/products/kla-corporation-xstock.",
+   "slug": "kla-corporation-tokenized-stock-xstock",
+   "logo": "https://s2.coinmarketcap.com/static/img/coins/64x64/40131.png",
+   "subreddit": "",
+   "notice": "",
+   "tags": [
+    "defi",
+    "ethereum-ecosystem",
+    "tokenized-stock",
+    "solana-ecosystem",
+    "bnb-chain-ecosystem",
+    "toncoin-ecosystem",
+    "mantle-ecosystem",
+    "tokenized-assets",
+    "xstocks-ecosystem"
+   ],
+   "tag-names": [
+    "DeFi",
+    "Ethereum Ecosystem",
+    "Tokenized Stock",
+    "Solana Ecosystem",
+    "BNB Chain Ecosystem",
+    "Toncoin Ecosystem",
+    "Mantle Ecosystem",
+    "Tokenized Assets",
+    "xStocks Ecosystem"
+   ],
+   "tag-groups": [
+    "CATEGORY",
+    "PLATFORM",
+    "CATEGORY",
+    "PLATFORM",
+    "PLATFORM",
+    "PLATFORM",
+    "PLATFORM",
+    "CATEGORY",
+    "CATEGORY"
+   ],
+   "urls": {
+    "website": [
+     "https://assets.backed.fi/products/kla-corporation-xstock"
+    ],
+    "twitter": [
+     "https://twitter.com/xstocksfi"
+    ],
+    "message_board": [],
+    "chat": [
+     "https://t.me/xstocksfi",
+     "https://xstocks.fi/",
+     "https://www.linkedin.com/company/xstocksfi/"
+    ],
+    "facebook": [],
+    "explorer": [
+     "https://etherscan.io/token/0xb7e2e3ef9f5c6b72a162ffc76382e4477a44d913",
+     "https://bscscan.com/token/0xb7e2e3ef9f5c6b72a162ffc76382e4477a44d913",
+     "https://tonviewer.com/EQBUI51pVO7H7Za26FMx35rvYe2387S3V99qAM8TbxluKz5T",
+     "https://mantlescan.xyz/token/0xb7e2e3ef9f5c6b72a162ffc76382e4477a44d913"
+    ],
+    "reddit": [],
+    "technical_doc": [],
+    "source_code": [],
+    "announcement": []
+   },
+   "platform": {
+    "id": "5426",
+    "name": "Solana",
+    "symbol": "SOL",
+    "slug": "solana",
+    "token_address": "Xsw2uU1i8tHjbgstUbtt3m6kg7BS7AgG5aj8z7ddmmN"
+   },
+   "date_added": "2026-06-10T06:33:39.000Z",
+   "twitter_username": "xstocksfi",
+   "is_hidden": 0,
+   "contract_address": [
+    {
+     "contract_address": "Xsw2uU1i8tHjbgstUbtt3m6kg7BS7AgG5aj8z7ddmmN",
+     "platform": {
+      "name": "Solana",
+      "coin": {
+       "id": "5426",
+       "name": "Solana",
+       "symbol": "SOL",
+       "slug": "solana"
+      }
+     }
+    },
+    {
+     "contract_address": "0xb7e2e3ef9f5c6b72a162ffc76382e4477a44d913",
+     "platform": {
+      "name": "Ethereum",
+      "coin": {
+       "id": "1027",
+       "name": "Ethereum",
+       "symbol": "ETH",
+       "slug": "ethereum"
+      }
+     }
+    },
+    {
+     "contract_address": "0xb7e2e3ef9f5c6b72a162ffc76382e4477a44d913",
+     "platform": {
+      "name": "Ink",
+      "coin": {
+       "id": "36851",
+       "name": "INK",
+       "symbol": "INK",
+       "slug": "ink-token"
+      }
+     }
+    },
+    {
+     "contract_address": "0xb7e2e3ef9f5c6b72a162ffc76382e4477a44d913",
+     "platform": {
+      "name": "Mantle",
+      "coin": {
+       "id": "27075",
+       "name": "Mantle",
+       "symbol": "MNT",
+       "slug": "mantle"
+      }
+     }
+    },
+    {
+     "contract_address": "EQBUI51pVO7H7Za26FMx35rvYe2387S3V99qAM8TbxluKz5T",
+     "platform": {
+      "name": "TON",
+      "coin": {
+       "id": "11419",
+       "name": "Gram (prev. Toncoin)",
+       "symbol": "GRAM",
+       "slug": "gram"
+      }
+     }
+    },
+    {
+     "contract_address": "0xb7e2e3ef9f5c6b72a162ffc76382e4477a44d913",
+     "platform": {
+      "name": "BNB Smart Chain (BEP20)",
+      "coin": {
+       "id": "1839",
+       "name": "BNB",
+       "symbol": "BNB",
+       "slug": "bnb"
+      }
+     }
+    }
+   ],
+   "infinite_supply": false
+  }
+ }
+}

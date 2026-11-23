@@ -14,10 +14,14 @@
     "typecheck": "tsc --noEmit",
     "spike:pull": "node scripts/spike-pull.mjs",
     "spike:analyze": "node scripts/spike-analyze.mjs",
-    "verdicts": "node scripts/verdicts.ts"
+    "verdicts": "node scripts/verdicts.ts",
+    "check": "node scripts/check.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.5",
     "typescript": "~5.9.3"
+  },
+  "dependencies": {
+    "viem": "^2.58.4"
   }
 }
