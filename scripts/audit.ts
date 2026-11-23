@@ -45,6 +45,7 @@ const comparable = assets.flatMap((a) => {
 });
 const history = await client.fetchHistory(comparable, HISTORY_DAYS);
 const reports = assets.map((a) => assessAsset(a, history));
+const issuers = await client.fetchIssuers();
 const all = reports.flatMap((r) => r.wrappers);
 const counts = all.reduce<Record<string, number>>((acc, w) => ({ ...acc, [w.verdict]: (acc[w.verdict] ?? 0) + 1 }), {});
 
@@ -62,6 +63,18 @@ out("| Asset | CMC average | Consensus of wrappers | Ratio |");
 out("|---|---|---|---|");
 for (const r of reports.filter((x) => x.cmcAverage.misleading)) {
   out(`| ${r.asset.symbol} | ${formatUsd(r.cmcAverage.value ?? 0)} | ${r.consensus ? formatUsd(r.consensus.price) : "-"} | ${r.cmcAverage.ratio === null ? "-" : formatRatio(r.cmcAverage.ratio)} |`);
+}
+out();
+const FLAGGED: readonly Verdict[] = ["DIFFERENT_UNIT", "UNRELIABLE_PRICE", "DIVERGENT", "STALE"];
+out("## Issuers with flagged wrappers");
+out();
+out("| Issuer | Priced wrappers | Different unit | Unreliable price | Divergent | Stale |");
+out("|---|---|---|---|---|---|");
+for (const issuer of issuers) {
+  const own = all.filter((w) => w.wrapper.issuerId === issuer.issuerId);
+  const count = (v: Verdict): number => own.filter((w) => w.verdict === v).length;
+  if (!own.some((w) => FLAGGED.includes(w.verdict))) continue;
+  out(`| ${issuer.name} | ${own.filter((w) => w.wrapper.price !== null && w.wrapper.price > 0).length} | ${count("DIFFERENT_UNIT")} | ${count("UNRELIABLE_PRICE")} | ${count("DIVERGENT")} | ${count("STALE")} |`);
 }
 out();
 table("Unreliable CoinMarketCap price", rows(reports, "UNRELIABLE_PRICE"));
