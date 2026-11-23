@@ -7,7 +7,7 @@ Kyrionym compares every tokenized wrapper of an asset with the other wrappers of
 - **Data**: `/v5/real-world-assets/map` (every asset with tokens), `/v5/real-world-assets/quotes/latest` (each wrapper's price, volume and issuer), `/v2/cryptocurrency/ohlcv/historical` (30 daily closes per wrapper), `/v5/real-world-assets/issuers/list`.
 - **Consensus**: the price level that most priced wrappers of the asset agree on within 25% (ties go to 24h volume). The API has no price for the underlying itself, so wrappers are compared with each other.
 - **History**: each wrapper's daily close is divided by the close of every other consensus wrapper. The steadiest pair is kept, and the evidence names it.
-- **Different unit**: the wrapper sits away from the consensus, its ratio to the steadiest peer stayed at its usual level on at least 28 of 30 days, and that level matches a unit factor (31.1035 grams per troy ounce, 10, 100, 1000, or a whole share ratio from 2 to 20).
+- **Different unit**: the wrapper sits away from the consensus, its ratio to the steadiest peer was more than 25% off its usual level on fewer than 3 of the days with data (at least 10), and that usual level matches a unit factor (31.1035 grams per troy ounce, 10, 100, 1000, or a whole share ratio from 2 to 20). A wrapper with under 10 days of history is judged on today's ratio alone, and its evidence row then carries no history clause.
 - **Unreliable price**: even against the steadiest peer, the wrapper's CoinMarketCap price was more than 25% off its own usual level on 3 or more of the last 30 days.
 - **Stale / divergent**: away from the consensus with no explained unit; stale when it does not trade, divergent when it does.
 
