@@ -50,6 +50,7 @@ export interface PositionView {
   readonly consensusPrice: number | null;
   readonly inConsensusUnits: number | null;
   readonly ambiguousContract: boolean;
+  readonly balanceScale: number | null;
 }
 
 export interface NotChecked {
@@ -124,6 +125,7 @@ function toPositionView(p: Position): PositionView {
     consensusPrice: p.consensusPrice,
     inConsensusUnits: p.inConsensusUnits,
     ambiguousContract: p.ambiguousContract,
+    balanceScale: p.balanceScale,
   };
 }
 

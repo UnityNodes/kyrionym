@@ -9,6 +9,20 @@ export interface Position {
   readonly valueUsd: number | null;
   readonly inConsensusUnits: number | null;
   readonly ambiguousContract: boolean;
+  readonly balanceScale: number | null;
+}
+
+const SCALE_TOLERANCE = 0.05;
+
+function scaleOf(holding: Holding): number | null {
+  if (holding.rawAmount === undefined || holding.rawAmount <= 0) return null;
+  const scale = holding.amount / holding.rawAmount;
+  return Math.abs(scale - 1) > 0.005 ? scale : null;
+}
+
+function pricedAmount(holding: Holding, verdict: WrapperVerdict, scale: number | null): number {
+  if (scale === null || holding.rawAmount === undefined || verdict.verdict !== "DIFFERENT_UNIT") return holding.amount;
+  return Math.abs(scale / verdict.unit.factor - 1) <= SCALE_TOLERANCE ? holding.rawAmount : holding.amount;
 }
 
 export interface PositionsResult {
@@ -28,14 +42,17 @@ function locate(reports: readonly AssetReport[]): ReadonlyMap<number, Located> {
 function toPosition(holding: Holding, found: Located): Position {
   const { report, verdict } = found;
   const price = verdict.wrapper.price;
+  const scale = scaleOf(holding);
+  const units = pricedAmount(holding, verdict, scale);
   return {
     holding,
     asset: report.asset,
     verdict,
     consensusPrice: report.consensus?.price ?? null,
-    valueUsd: price !== null && price > 0 ? holding.amount * price : null,
-    inConsensusUnits: verdict.verdict === "DIFFERENT_UNIT" ? holding.amount * verdict.ratio : null,
+    valueUsd: price !== null && price > 0 ? units * price : null,
+    inConsensusUnits: verdict.verdict === "DIFFERENT_UNIT" ? units * verdict.ratio : null,
     ambiguousContract: holding.cryptoIds.length > 1,
+    balanceScale: scale,
   };
 }
 

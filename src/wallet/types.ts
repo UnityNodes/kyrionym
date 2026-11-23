@@ -20,6 +20,7 @@ export interface Holding {
   readonly contract: string;
   readonly cryptoIds: readonly number[];
   readonly amount: number;
+  readonly rawAmount?: number;
 }
 
 export interface UnreadChain {

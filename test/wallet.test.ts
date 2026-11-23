@@ -65,7 +65,12 @@ describe("parseSolanaTokenAccounts", () => {
         ],
       },
     };
-    assert.deepEqual(parseSolanaTokenAccounts(body), [{ mint: "MintA", amount: 2.5 }]);
+    assert.deepEqual(parseSolanaTokenAccounts(body), [{ mint: "MintA", amount: 2.5, rawAmount: 2.5 }]);
+  });
+
+  it("keeps the raw amount apart when the token scales what wallets display", () => {
+    const body = { jsonrpc: "2.0", result: { value: [{ account: { data: { parsed: { info: { mint: "Scaled", tokenAmount: { amount: "1000000", decimals: 6, uiAmountString: "8" } } } } } }] } };
+    assert.deepEqual(parseSolanaTokenAccounts(body), [{ mint: "Scaled", amount: 8, rawAmount: 1 }]);
   });
 
   it("throws on a JSON-RPC error", () => {

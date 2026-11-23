@@ -1,3 +1,4 @@
+import { formatUnits } from "viem";
 import { lookup, type AddressIndex } from "./address-index.ts";
 import type { Chain, ChainReader } from "./types.ts";
 
@@ -9,6 +10,7 @@ type Json = Record<string, unknown>;
 export interface SolanaTokenAccount {
   readonly mint: string;
   readonly amount: number;
+  readonly rawAmount: number;
 }
 
 function isRecord(value: unknown): value is Json {
@@ -29,8 +31,9 @@ export function parseSolanaTokenAccounts(body: unknown): readonly SolanaTokenAcc
     const mint = path(info, ["mint"]);
     const raw = path(info, ["tokenAmount", "amount"]);
     const ui = path(info, ["tokenAmount", "uiAmountString"]);
-    if (typeof mint !== "string" || typeof raw !== "string" || typeof ui !== "string") throw new Error(`Solana token account ${i} has an unexpected shape`);
-    return raw === "0" ? [] : [{ mint, amount: Number(ui) }];
+    const decimals = path(info, ["tokenAmount", "decimals"]);
+    if (typeof mint !== "string" || typeof raw !== "string" || typeof ui !== "string" || typeof decimals !== "number") throw new Error(`Solana token account ${i} has an unexpected shape`);
+    return raw === "0" ? [] : [{ mint, amount: Number(ui), rawAmount: Number(formatUnits(BigInt(raw), decimals)) }];
   });
 }
 
@@ -48,10 +51,13 @@ export function createSolanaReader(chain: Chain, index: AddressIndex, fetchFn: t
 
   return async (owner) => {
     const accounts = (await Promise.all(TOKEN_PROGRAMS.map((p) => accountsFor(owner, p)))).flat();
-    const totals = accounts.reduce<ReadonlyMap<string, number>>((acc, a) => new Map([...acc, [a.mint, (acc.get(a.mint) ?? 0) + a.amount]]), new Map());
-    const holdings = [...totals].flatMap(([mint, amount]) => {
+    const totals = accounts.reduce<ReadonlyMap<string, { readonly amount: number; readonly rawAmount: number }>>((acc, a) => {
+      const prev = acc.get(a.mint) ?? { amount: 0, rawAmount: 0 };
+      return new Map([...acc, [a.mint, { amount: prev.amount + a.amount, rawAmount: prev.rawAmount + a.rawAmount }]]);
+    }, new Map());
+    const holdings = [...totals].flatMap(([mint, t]) => {
       const cryptoIds = lookup(index, chain.key, mint);
-      return cryptoIds.length === 0 ? [] : [{ chainKey: chain.key, contract: mint, cryptoIds, amount }];
+      return cryptoIds.length === 0 ? [] : [{ chainKey: chain.key, contract: mint, cryptoIds, amount: t.amount, rawAmount: t.rawAmount }];
     });
     return { holdings, failedContracts: [] };
   };

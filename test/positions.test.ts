@@ -53,6 +53,30 @@ describe("judgePositions", () => {
     assert.ok(positions.every((p) => p.ambiguousContract));
   });
 
+  it("values a token that scales its displayed balance by its raw amount when CMC prices the raw token", () => {
+    const sndk: Asset = {
+      rwaId: 2, symbol: "SNDK", name: "SanDisk", assetType: "stock", cmcAverage: null,
+      wrappers: [wrapper(11, "SNDKB", 85), wrapper(12, "SNDKc", 85.2), wrapper(13, "SNDKbp", 680)],
+    };
+    const [position] = judgePositions([{ chainKey: "solana", contract: "Mint", cryptoIds: [13], amount: 8, rawAmount: 1 }], [assessAsset(sndk)]).positions;
+    assert.ok(position);
+    assert.equal(position.verdict.verdict, "DIFFERENT_UNIT");
+    assert.equal(position.balanceScale, 8);
+    assert.equal(position.valueUsd, 680);
+  });
+
+  it("keeps displayed amount times price when the scale does not match the unit", () => {
+    const [position] = judgePositions([{ chainKey: "solana", contract: "Mint", cryptoIds: [4705], amount: 4, rawAmount: 1 }], reports).positions;
+    assert.ok(position);
+    assert.equal(position.balanceScale, 4);
+    assert.equal(position.valueUsd, 4 * 3624);
+  });
+
+  it("reports no scale for a plain balance", () => {
+    const [position] = judgePositions([holding([4705], 2)], reports).positions;
+    assert.equal(position?.balanceScale, null);
+  });
+
   it("returns a holding whose wrapper is in no asset report as unmatched", () => {
     const orphan = holding([123456], 1);
     const result = judgePositions([orphan], reports);

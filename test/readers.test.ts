@@ -77,7 +77,7 @@ describe("createSolanaReader", () => {
     };
     const read = await createSolanaReader(SOL, index, fetchFn)("9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM", []);
     assert.equal(bodies.length, 2);
-    assert.deepEqual(read.holdings, [{ chainKey: "solana", contract: MINT, cryptoIds: [40131], amount: 1.5 }]);
+    assert.deepEqual(read.holdings, [{ chainKey: "solana", contract: MINT, cryptoIds: [40131], amount: 1.5, rawAmount: 1.5 }]);
   });
 
   it("fails the chain on an HTTP error", async () => {
