@@ -107,11 +107,11 @@ And what Kyrionym makes of the CGO line (from `GET /api/check?q=GOLD`):
 {
   "symbol": "CGO",
   "issuer": "Comtech Gold",
-  "price": 115.93421150139999,
+  "price": 116.16440809921976,
   "verdict": "DIFFERENT_UNIT",
   "unit": { "kind": "named", "factor": 31.1035, "label": "grams per troy ounce" },
-  "history": { "days": 30, "offDays": 0, "ownJumps": 0, "peerSymbol": "XAUM" },
-  "evidence": "$115.93 vs consensus $3,603.31 (5 of 7 priced wrappers): ×1/31.08, matches grams per troy ounce; against XAUM it sat at its usual ×1/31.16 on 30 of 30 days (range ×1/31.46 to ×1/31.05)"
+  "history": { "days": 30, "offDays": 0, "ownJumps": 0, "peerSymbol": "XAUM", "peerIssuer": "Matrixdock" },
+  "evidence": "$116.16 vs consensus $3,609.17 (5 of 7 priced wrappers): ×1/31.07, matches grams per troy ounce: 1 token is 1 gram where the others are 1 troy ounce; against XAUM (Matrixdock) it sat at its usual ×1/31.16 on 30 of 30 days (range ×1/31.46 to ×1/31.05). CoinMarketCap prices it per token, so balance times price still gives the value of a holding"
 }
 ```
 

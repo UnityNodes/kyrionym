@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import type { ServerResponse } from "node:http";
@@ -38,6 +39,23 @@ export function resolveStatic(webDir: string, pathname: string): string | null {
   return TYPES[extname(full)] ? full : null;
 }
 
+const OWN_ASSET = /(src|href)="\/([\w./-]+\.(?:js|css))"/g;
+const VERSION_LENGTH = 12;
+
+async function versionAssets(html: string, webDir: string): Promise<string> {
+  const paths = [...new Set([...html.matchAll(OWN_ASSET)].map((m) => m[2] ?? ""))];
+  const versions = new Map<string, string>();
+  for (const p of paths) {
+    const file = resolveStatic(webDir, `/${p}`);
+    const body = file === null ? null : await readFile(file).catch(() => null);
+    if (body !== null) versions.set(p, createHash("sha256").update(body).digest("hex").slice(0, VERSION_LENGTH));
+  }
+  return html.replace(OWN_ASSET, (whole, attr: string, p: string) => {
+    const v = versions.get(p);
+    return v ? `${attr}="/${p}?v=${v}"` : whole;
+  });
+}
+
 export async function serveStatic(res: ServerResponse, webDir: string, pathname: string): Promise<boolean> {
   const file = resolveStatic(webDir, pathname);
   if (file === null) return false;
@@ -45,6 +63,7 @@ export async function serveStatic(res: ServerResponse, webDir: string, pathname:
   if (body === null) return false;
   const type = TYPES[extname(file)] ?? "application/octet-stream";
   const isPage = type.startsWith("text/html");
+  const payload = isPage ? await versionAssets(body.toString("utf8"), webDir) : body;
   res.writeHead(200, {
     "content-type": type,
     "cache-control": isPage ? "no-cache" : "public, max-age=3600",
@@ -52,6 +71,6 @@ export async function serveStatic(res: ServerResponse, webDir: string, pathname:
     "referrer-policy": "no-referrer",
     ...(isPage ? { "content-security-policy": PAGE_CSP } : {}),
   });
-  res.end(body);
+  res.end(payload);
   return true;
 }

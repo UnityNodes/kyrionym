@@ -10,7 +10,8 @@ import { createRateLimiter } from "../src/app/rate-limit.ts";
 import type { CheckResult, Query, Service } from "../src/app/service.ts";
 
 const webDir = mkdtempSync(join(tmpdir(), "kyrionym-web-"));
-writeFileSync(join(webDir, "index.html"), "<!doctype html><title>Kyrionym</title>");
+writeFileSync(join(webDir, "index.html"), '<!doctype html><title>Kyrionym</title><link rel="stylesheet" href="/app.css"><script src="/app.js" defer></script>');
+writeFileSync(join(webDir, "app.css"), "body{}");
 writeFileSync(join(webDir, "app.js"), "console.info(1)");
 mkdirSync(join(webDir, "fonts"));
 writeFileSync(join(webDir, "fonts", "mono.woff2"), "font");
@@ -99,6 +100,17 @@ describe("http handler", () => {
     assert.match(await page.text(), /Kyrionym/);
     assert.match((await fetch(`${base}/app.js`)).headers.get("content-type") ?? "", /javascript/);
     assert.equal((await fetch(`${base}/fonts/mono.woff2`)).headers.get("content-type"), "font/woff2");
+  });
+
+  it("versions the page's own scripts and styles by content so a CDN cannot serve an old copy", async () => {
+    const html = await (await fetch(`${base}/`)).text();
+    const js = /src="\/app\.js\?v=([0-9a-f]{12})"/.exec(html);
+    const css = /href="\/app\.css\?v=([0-9a-f]{12})"/.exec(html);
+    assert.ok(js && css, html);
+    writeFileSync(join(webDir, "app.js"), "console.info(2)");
+    const again = await (await fetch(`${base}/`)).text();
+    assert.notEqual(/src="\/app\.js\?v=([0-9a-f]{12})"/.exec(again)?.[1], js[1]);
+    assert.equal((await fetch(`${base}/app.js?v=${js[1]}`)).status, 200);
   });
 
   it("refuses paths outside the web folder and unknown files", async () => {
