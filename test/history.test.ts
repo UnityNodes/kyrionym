@@ -60,7 +60,7 @@ describe("assessAsset with price history", () => {
   });
 
   it("calls a wrapper unreliable when it agrees today but swung over the month", () => {
-    const closes = Array.from({ length: 30 }, (_, i) => (i < 15 ? 30 : 57));
+    const closes = Array.from({ length: 30 }, (_, i) => (i >= 5 && i < 15 ? 30 : 57));
     const history: PriceHistory = new Map([
       [1, flat(57)],
       [2, flat(57.2)],
@@ -180,6 +180,62 @@ describe("assessAsset with price history", () => {
     assert.match(flip.evidence, /on 30 of 30 days/);
   });
 
+  it("treats one move to a new level as a basis change, not an unreliable price", () => {
+    const closes = Array.from({ length: 30 }, (_, i) => (i < 15 ? 30 : 57));
+    const history: PriceHistory = new Map([
+      [1, flat(57)],
+      [2, flat(57.2)],
+      [3, series(closes)],
+    ]);
+    const report = assessAsset(asset([...peers, wrapper(3, "MOVED", 57.1)]), history);
+    assert.equal(verdictOf(report.wrappers, "MOVED").verdict, "SAME_UNIT");
+  });
+
+  it("does not blame a steady wrapper when its only peer is the one jumping", () => {
+    const jumpy = Array.from({ length: 30 }, (_, i) => (i % 2 === 0 ? 25 : 60));
+    const history: PriceHistory = new Map([
+      [1, flat(57)],
+      [2, series(jumpy)],
+    ]);
+    const report = assessAsset(asset([wrapper(1, "STEADY", 57.3), wrapper(2, "JUMPY", 57.4)]), history);
+    assert.notEqual(verdictOf(report.wrappers, "STEADY").verdict, "UNRELIABLE_PRICE");
+    assert.equal(verdictOf(report.wrappers, "JUMPY").verdict, "UNRELIABLE_PRICE");
+  });
+
+  it("calls a frozen price stale, not unreliable", () => {
+    const rising = Array.from({ length: 30 }, (_, i) => 7 + i * 0.1);
+    const history: PriceHistory = new Map([
+      [1, series(rising)],
+      [2, series(rising.map((x) => x * 1.001))],
+      [3, flat(9.63)],
+    ]);
+    const report = assessAsset(asset([wrapper(1, "A", 9.9), wrapper(2, "B", 9.91), wrapper(3, "FROZEN", 9.63 * 1.4, 0)]), history);
+    assert.equal(verdictOf(report.wrappers, "FROZEN").verdict, "STALE");
+  });
+
+  it("does not call a unit when today's ratio left the usual level", () => {
+    const history: PriceHistory = new Map([
+      [1, flat(57)],
+      [2, flat(57.2)],
+      [3, flat(570)],
+    ]);
+    const report = assessAsset(asset([...peers, wrapper(3, "TODAY_OFF", 57.3 * 16, 1000)]), history);
+    assert.notEqual(verdictOf(report.wrappers, "TODAY_OFF").verdict, "DIFFERENT_UNIT");
+  });
+
+  it("prefers the pair with fewer off days over a longer pair with more", () => {
+    const longPeer = Array.from({ length: 30 }, (_, i) => (i < 3 ? 20 : 57));
+    const history: PriceHistory = new Map([
+      [1, series(longPeer)],
+      [2, flat(57.2, 12)],
+      [3, flat(570)],
+    ]);
+    const report = assessAsset(asset([...peers, wrapper(3, "TEN", 572)]), history);
+    const ten = verdictOf(report.wrappers, "TEN");
+    assert.equal(ten.history?.peerSymbol, "B");
+    assert.equal(ten.verdict, "DIFFERENT_UNIT");
+  });
+
   it("leaves history empty when none is given", () => {
     const report = assessAsset(asset([...peers, wrapper(3, "TEN", 576)]));
     assert.equal(verdictOf(report.wrappers, "TEN").history, null);
@@ -233,7 +289,9 @@ describe("verdicts with real 30-day history of 2026-11-23", () => {
     assert.equal(verdictOf(reportFor("NFLX").wrappers, "NFLXon").verdict, "UNRELIABLE_PRICE");
   });
 
-  it("turns the silver gram wrapper into an unreliable price", () => {
-    assert.equal(verdictOf(reportFor("SILVER").wrappers, "GRAMS").verdict, "UNRELIABLE_PRICE");
+  it("keeps the silver gram wrapper as grams when only its peer jumped", () => {
+    const grams = verdictOf(reportFor("SILVER").wrappers, "GRAMS");
+    assert.equal(grams.verdict, "DIFFERENT_UNIT");
+    assert.equal(grams.unit?.label, "grams per troy ounce");
   });
 });

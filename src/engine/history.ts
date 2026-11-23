@@ -3,9 +3,17 @@ import type { PriceHistory, RatioHistory, Wrapper } from "./types.ts";
 
 export const MIN_HISTORY_DAYS = 10;
 export const UNRELIABLE_OFF_DAYS = 3;
+export const UNRELIABLE_OWN_JUMPS = 2;
 
 export function isUnreliable(h: RatioHistory): boolean {
-  return h.offDays >= UNRELIABLE_OFF_DAYS;
+  return h.offDays >= UNRELIABLE_OFF_DAYS && h.ownJumps >= UNRELIABLE_OWN_JUMPS;
+}
+
+function jumps(closes: readonly number[]): number {
+  return closes.slice(1).filter((c, i) => {
+    const prev = closes[i] ?? c;
+    return prev > 0 && c > 0 && !withinTolerance(c / prev);
+  }).length;
 }
 
 function againstPeer(wrapper: Wrapper, peer: Wrapper, history: PriceHistory): RatioHistory | null {
@@ -19,6 +27,7 @@ function againstPeer(wrapper: Wrapper, peer: Wrapper, history: PriceHistory): Ra
   return {
     days: ratios.length,
     offDays: ratios.filter((r) => !withinTolerance(r / usual)).length,
+    ownJumps: jumps((history.get(wrapper.cryptoId) ?? []).map((d) => d.close)),
     min: Math.min(...ratios),
     max: Math.max(...ratios),
     median: usual,
@@ -28,11 +37,9 @@ function againstPeer(wrapper: Wrapper, peer: Wrapper, history: PriceHistory): Ra
 }
 
 function steadier(a: RatioHistory, b: RatioHistory): RatioHistory {
-  const offShare = a.offDays / a.days - b.offDays / b.days;
-  if (offShare !== 0) return offShare < 0 ? a : b;
-  const byShape = a.max / a.min - b.max / b.min;
-  if (byShape !== 0) return byShape < 0 ? a : b;
-  return a.days >= b.days ? a : b;
+  if (a.offDays !== b.offDays) return a.offDays < b.offDays ? a : b;
+  if (a.days !== b.days) return a.days > b.days ? a : b;
+  return a.max / a.min <= b.max / b.min ? a : b;
 }
 
 export function ratioHistory(wrapper: Wrapper, peers: readonly Wrapper[], history: PriceHistory): RatioHistory | null {

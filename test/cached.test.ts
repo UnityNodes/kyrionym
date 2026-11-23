@@ -63,7 +63,7 @@ describe("createCached", () => {
       calls++;
       if (calls === 1) throw new Error("first");
       return "second";
-    }, { ttlMs: 1000, now: () => 0 });
+    }, { ttlMs: 1000, now: () => 0, failureCooldownMs: 0 });
     await assert.rejects(cached.get(), /first/);
     assert.equal((await cached.get()).value, "second");
   });
@@ -109,6 +109,22 @@ describe("createCached", () => {
     fail = true;
     c.advance(11_001);
     await assert.rejects(cached.get(), /down for days/);
+  });
+
+  it("does not call upstream during the cooldown even when nothing ever loaded", async () => {
+    const c = clock();
+    let loads = 0;
+    const cached = createCached(async () => {
+      loads++;
+      throw new Error("never worked");
+    }, { ttlMs: 1000, now: c.now, failureCooldownMs: 500 });
+    await assert.rejects(cached.get(), /never worked/);
+    c.advance(100);
+    await assert.rejects(cached.get(), /never worked/);
+    assert.equal(loads, 1);
+    c.advance(500);
+    await assert.rejects(cached.get(), /never worked/);
+    assert.equal(loads, 2);
   });
 
   it("reloads on demand after invalidate", async () => {

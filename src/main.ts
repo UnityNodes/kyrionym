@@ -17,6 +17,7 @@ const DEFAULT_PORT = 8787;
 const REQUEST_TIMEOUT_MS = 30_000;
 const HEADERS_TIMEOUT_MS = 10_000;
 const MAX_CONNECTIONS = 256;
+const REFRESH_EVERY_MS = 60 * 60 * 1000;
 
 function readerFor(index: AddressIndex): (chain: Chain) => ChainReader {
   return (chain) => (chain.kind === "evm" ? createEvmReader(chain, index) : createSolanaReader(chain, index, fetch));
@@ -50,10 +51,14 @@ process.on("uncaughtException", (error) => {
 });
 
 server.listen(port, host, () => process.stderr.write(`kyrionym listening on http://${host}:${port}\n`));
-service.warm().then(
-  () => process.stderr.write("caches warm\n"),
-  (error: unknown) => process.stderr.write(`warm-up failed, first request will retry: ${error instanceof Error ? error.message : String(error)}\n`),
-);
+function warm(): void {
+  service.warm().then(
+    () => process.stderr.write(`${new Date().toISOString()} caches warm\n`),
+    (error: unknown) => process.stderr.write(`warm-up failed, next request will retry: ${error instanceof Error ? error.message : String(error)}\n`),
+  );
+}
+warm();
+setInterval(warm, REFRESH_EVERY_MS).unref();
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.on(signal, () => {
     server.close(() => process.exit(0));

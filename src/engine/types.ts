@@ -41,6 +41,7 @@ export type PriceHistory = ReadonlyMap<number, readonly DailyClose[]>;
 export interface RatioHistory {
   readonly days: number;
   readonly offDays: number;
+  readonly ownJumps: number;
   readonly min: number;
   readonly max: number;
   readonly median: number;

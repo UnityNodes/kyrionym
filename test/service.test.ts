@@ -178,6 +178,39 @@ describe("createService", () => {
     assert.equal(result.assets[0]?.wrappers.find((w) => w.symbol === "VNXAU")?.verdict, "UNRELIABLE_PRICE");
   });
 
+  it("keeps serving the last history marked stale when a refresh fails hours later", async () => {
+    let t = 0;
+    let down = false;
+    const days = Array.from({ length: 30 }, (_, i) => `2026-11-${String(i + 1).padStart(2, "0")}`);
+    const cmc = fakeCmc({
+      fetchHistory: async () => {
+        if (down) throw new Error("ohlcv down");
+        return new Map([[5176, days.map((day) => ({ day, close: 3622 }))], [4705, days.map((day) => ({ day, close: 3624 }))]]);
+      },
+    });
+    const s = createService({ cmc, chains: [ETH], readerFor: () => holdingReader(), now: () => t, quoteTtlMs: 60_000, indexTtlMs: 86_400_000, historyTtlMs: 6 * 3_600_000 });
+    await s.check({ kind: "symbol", symbol: "GOLD" });
+    down = true;
+    t = 7 * 3_600_000;
+    const result = await s.check({ kind: "symbol", symbol: "GOLD" });
+    assert.equal(result.historyDays, 30);
+    assert.equal(result.stale, true);
+  });
+
+  it("does not ask RWA info again for an asset CMC returned nothing for", async () => {
+    let calls = 0;
+    const cmc = fakeCmc({
+      fetchRwaInfo: async () => {
+        calls++;
+        return new Map();
+      },
+    });
+    const s = service(cmc);
+    await s.check({ kind: "symbol", symbol: "GOLD" });
+    await s.check({ kind: "symbol", symbol: "GOLD" });
+    assert.equal(calls, 1);
+  });
+
   it("still answers without history when the history call fails, and says so", async () => {
     const cmc = fakeCmc({ fetchHistory: async () => Promise.reject(new Error("403")) });
     const result = await service(cmc).check({ kind: "symbol", symbol: "GOLD" });

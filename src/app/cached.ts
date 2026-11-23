@@ -66,7 +66,7 @@ export function createCached<T>(load: () => Promise<T>, options: CachedOptions):
   return {
     get: () => {
       if (good !== null && !invalidated && now() - good.fetchedAt < ttlMs) return Promise.resolve({ ...good, stale: false, error: null });
-      if (failure !== null && good !== null && now() - failure.at < cooldownMs) {
+      if (failure !== null && now() - failure.at < cooldownMs) {
         const pending = failure;
         return new Promise((resolve) => resolve(staleOrThrow(pending.error)));
       }

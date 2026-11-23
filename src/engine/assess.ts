@@ -1,6 +1,6 @@
 import { findConsensus, hasPrice, withinTolerance } from "./consensus.ts";
 import { comparedEvidence, differentUnitEvidence, noConsensusEvidence, noPeersEvidence, noPriceEvidence } from "./evidence.ts";
-import { isUnreliable, ratioHistory } from "./history.ts";
+import { isUnreliable, ratioHistory, UNRELIABLE_OFF_DAYS } from "./history.ts";
 import { matchNamedUnit, matchShareRatio } from "./units.ts";
 import type {
   Asset,
@@ -23,8 +23,9 @@ function traded(wrapper: Wrapper): boolean {
   return wrapper.volume24h !== null && wrapper.volume24h > 0;
 }
 
-function classifySteady(wrapper: Wrapper, h: RatioHistory): Classification {
-  const unit = matchNamedUnit(h.median) ?? matchShareRatio(h.median);
+function classifySteady(wrapper: Wrapper, ratio: number, h: RatioHistory): Classification {
+  const offToday = !withinTolerance(ratio / h.median);
+  const unit = offToday ? null : (matchNamedUnit(h.median) ?? matchShareRatio(h.median));
   if (unit) return { verdict: "DIFFERENT_UNIT", unit };
   return { verdict: traded(wrapper) ? "DIVERGENT" : "STALE", unit: null };
 }
@@ -41,7 +42,7 @@ function classifyToday(wrapper: Wrapper, ratio: number): Classification {
 function classify(wrapper: Wrapper, ratio: number, h: RatioHistory | null): Classification {
   if (h && isUnreliable(h)) return { verdict: "UNRELIABLE_PRICE", unit: null };
   if (withinTolerance(ratio)) return { verdict: traded(wrapper) ? "SAME_UNIT" : "THIN", unit: null };
-  return h ? classifySteady(wrapper, h) : classifyToday(wrapper, ratio);
+  return h && h.offDays < UNRELIABLE_OFF_DAYS ? classifySteady(wrapper, ratio, h) : classifyToday(wrapper, ratio);
 }
 
 function assessWrapper(asset: Asset, wrapper: Wrapper, consensus: Consensus | null, priced: number, peers: readonly Wrapper[], history: PriceHistory): WrapperVerdict {

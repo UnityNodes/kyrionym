@@ -39,6 +39,9 @@ export interface Service {
 }
 
 const META_TTL_MS = 24 * 60 * 60 * 1000;
+const META_MAX_STALE_MS = 7 * META_TTL_MS;
+const HISTORY_STALE_FACTOR = 8;
+const INFO_RETRY_MS = 60_000;
 
 export interface ServiceDeps {
   readonly cmc: CmcClient;
@@ -105,29 +108,38 @@ export function createService(deps: ServiceDeps): Service {
     if (assets.length === 0) throw new Error("CMC returned no assets with tokens");
     return assets;
   }, { ttlMs: deps.quoteTtlMs, now });
-  const history = createCached(async () => cmc.fetchHistory(comparableIds((await quotes.get()).value), HISTORY_DAYS), { ttlMs: deps.historyTtlMs, now });
+  const history = createCached(async () => cmc.fetchHistory(comparableIds((await quotes.get()).value), HISTORY_DAYS), {
+    ttlMs: deps.historyTtlMs,
+    now,
+    maxStaleMs: deps.historyTtlMs * HISTORY_STALE_FACTOR,
+  });
   const index = createCached<IndexState>(async () => {
     const ids = wrapperIds((await quotes.get()).value);
     const info = await cmc.fetchInfo(ids);
     return { index: buildAddressIndex(info.entries, chains), rejectedIds: info.rejectedIds.length, builtFrom: new Set(ids) };
   }, { ttlMs: deps.indexTtlMs, now });
 
-  const issuerList = createCached(async () => cmc.fetchIssuers(), { ttlMs: META_TTL_MS, now });
+  const metaOptions = { ttlMs: META_TTL_MS, now, maxStaleMs: META_MAX_STALE_MS };
+  const issuerList = createCached(async () => cmc.fetchIssuers(), metaOptions);
   const issuerPages = new Map<string, ReturnType<typeof createCached<IssuerPage>>>();
-  const underlyings = new Map<number, { readonly value: Underlying; readonly at: number }>();
+  const underlyings = new Map<number, { readonly value: Underlying | null; readonly at: number }>();
+  let infoFailedAt = Number.NEGATIVE_INFINITY;
 
   async function underlyingFor(rwaIds: readonly number[]): Promise<ReadonlyMap<number, Underlying>> {
     const missing = rwaIds.filter((id) => {
       const hit = underlyings.get(id);
       return hit === undefined || now() - hit.at >= META_TTL_MS;
     });
-    if (missing.length > 0) {
-      const fetched = await cmc.fetchRwaInfo(missing).catch(logFailure("RWA info"));
-      for (const [id, value] of fetched ?? []) underlyings.set(id, { value, at: now() });
+    if (missing.length > 0 && now() - infoFailedAt >= INFO_RETRY_MS) {
+      const fetched = await cmc.fetchRwaInfo(missing).catch((error: unknown) => {
+        infoFailedAt = now();
+        return logFailure("RWA info")(error);
+      });
+      if (fetched) for (const id of missing) underlyings.set(id, { value: fetched.get(id) ?? null, at: now() });
     }
     return new Map(rwaIds.flatMap((id) => {
-      const hit = underlyings.get(id);
-      return hit ? [[id, hit.value] as const] : [];
+      const value = underlyings.get(id)?.value;
+      return value ? [[id, value] as const] : [];
     }));
   }
 
@@ -151,7 +163,7 @@ export function createService(deps: ServiceDeps): Service {
     issuer: async (issuerId) => {
       const known = (await issuerList.get()).value.find((i) => i.issuerId === issuerId);
       if (!known) return null;
-      const cached = issuerPages.get(issuerId) ?? createCached(async () => cmc.fetchIssuer(issuerId), { ttlMs: META_TTL_MS, now });
+      const cached = issuerPages.get(issuerId) ?? createCached(async () => cmc.fetchIssuer(issuerId), metaOptions);
       issuerPages.set(issuerId, cached);
       const [{ reports }, page] = await Promise.all([currentReports(), cached.get()]);
       return toIssuerDetail(known, page.value, reports);
