@@ -63,13 +63,21 @@ export function createCached<T>(load: () => Promise<T>, options: CachedOptions):
     }
   }
 
+  function refreshBehind(current: Good<T>): Promise<CachedValue<T>> {
+    inflight ??= refresh();
+    inflight.catch(() => undefined);
+    return Promise.resolve({ ...current, stale: false, error: null });
+  }
+
   return {
     get: () => {
-      if (good !== null && !invalidated && now() - good.fetchedAt < ttlMs) return Promise.resolve({ ...good, stale: false, error: null });
+      const age = good === null ? Number.POSITIVE_INFINITY : now() - good.fetchedAt;
+      if (good !== null && !invalidated && age < ttlMs) return Promise.resolve({ ...good, stale: false, error: null });
       if (failure !== null && now() - failure.at < cooldownMs) {
         const pending = failure;
         return new Promise((resolve) => resolve(staleOrThrow(pending.error)));
       }
+      if (good !== null && !invalidated && failure === null && age <= maxStaleMs) return refreshBehind(good);
       inflight ??= refresh();
       return inflight;
     },

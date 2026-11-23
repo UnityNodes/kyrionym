@@ -141,6 +141,8 @@ describe("createService", () => {
     await s.check({ kind: "symbol", symbol: "GOLD" });
     down = true;
     t = 120_000;
+    await s.check({ kind: "symbol", symbol: "GOLD" });
+    await new Promise((r) => setImmediate(r));
     const result = await s.check({ kind: "symbol", symbol: "GOLD" });
     assert.equal(result.stale, true);
     assert.equal(result.asOf, new Date(0).toISOString());
@@ -157,6 +159,8 @@ describe("createService", () => {
     await s.check({ kind: "wallet", owner: EVM_OWNER });
     withNew = true;
     t = 120_000;
+    await s.check({ kind: "wallet", owner: EVM_OWNER });
+    await new Promise((r) => setImmediate(r));
     await s.check({ kind: "wallet", owner: EVM_OWNER });
     assert.equal(cmc.counts.info, 2);
   });
@@ -192,6 +196,8 @@ describe("createService", () => {
     await s.check({ kind: "symbol", symbol: "GOLD" });
     down = true;
     t = 7 * 3_600_000;
+    await s.check({ kind: "symbol", symbol: "GOLD" });
+    await new Promise((r) => setImmediate(r));
     const result = await s.check({ kind: "symbol", symbol: "GOLD" });
     assert.equal(result.historyDays, 30);
     assert.equal(result.stale, true);

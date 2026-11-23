@@ -2,6 +2,10 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { createCached } from "../src/app/cached.ts";
 
+function flush(): Promise<void> {
+  return new Promise((resolve) => setImmediate(resolve));
+}
+
 function clock(start = 0) {
   let t = start;
   return { now: () => t, advance: (ms: number) => (t += ms) };
@@ -18,12 +22,26 @@ describe("createCached", () => {
     assert.equal(loads, 1);
   });
 
-  it("reloads after the TTL", async () => {
+  it("answers at once after the TTL and refreshes behind the answer", async () => {
     const c = clock();
     let loads = 0;
     const cached = createCached(async () => ++loads, { ttlMs: 1000, now: c.now });
     await cached.get();
     c.advance(1001);
+    const first = await cached.get();
+    assert.equal(first.value, 1);
+    assert.equal(first.stale, false);
+    await flush();
+    assert.equal((await cached.get()).value, 2);
+    assert.equal(loads, 2);
+  });
+
+  it("waits for the refresh when the value is older than the stale limit", async () => {
+    const c = clock();
+    let loads = 0;
+    const cached = createCached(async () => ++loads, { ttlMs: 1000, now: c.now, maxStaleMs: 5000 });
+    await cached.get();
+    c.advance(6000);
     assert.equal((await cached.get()).value, 2);
   });
 
@@ -50,6 +68,8 @@ describe("createCached", () => {
     await cached.get();
     fail = true;
     c.advance(2000);
+    await cached.get();
+    await flush();
     const result = await cached.get();
     assert.equal(result.value, "good");
     assert.equal(result.stale, true);
