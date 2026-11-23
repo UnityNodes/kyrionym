@@ -1,5 +1,7 @@
 # Spike: do wrappers of the same asset disagree, and why (2026-11-23)
 
+> Superseded by [AUDIT.md](AUDIT.md). This spike judged each wrapper on one day's prices. Thirty days of history later showed that some of the cases below are not units: NFLXon (Ondo) and CRWDX (Backed) jump between price levels, and the silver GRAMS line was distorted by a bad KAG price. The go decision stands; the verdicts in AUDIT.md replace the reading here.
+
 Scripts: `scripts/spike-pull.mjs` (needs `CMC_API_KEY`), `scripts/spike-analyze.mjs`. Raw responses land in `data/raw/` (gitignored). Cost: 4 credits for the full pull.
 
 Method: every asset from `/v5/real-world-assets/map` with `has_tokens`, quoted with `/v5/real-world-assets/quotes/latest` in batches of 250. Each priced wrapper is compared with the median price of the other wrappers of the same asset. Above 25% off, the ratio is tested against unit factors (31.1035, 32.1507, 28.3495, 10, 100, 1000, within 5%) and integer share ratios (within 2%).
