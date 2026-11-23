@@ -13,7 +13,8 @@ import type { Chain, ChainReader } from "./wallet/types.ts";
 const QUOTE_TTL_MS = 5 * 60 * 1000;
 const INDEX_TTL_MS = 24 * 60 * 60 * 1000;
 const HISTORY_TTL_MS = 24 * 60 * 60 * 1000;
-const CHECKS_PER_MINUTE = 20;
+const WALLET_CHECKS_PER_MINUTE = 20;
+const REQUESTS_PER_MINUTE = 240;
 const DEFAULT_PORT = 8787;
 const REQUEST_TIMEOUT_MS = 30_000;
 const HEADERS_TIMEOUT_MS = 10_000;
@@ -39,9 +40,10 @@ const service = createService({
   indexTtlMs: INDEX_TTL_MS,
   historyTtlMs: HISTORY_TTL_MS,
 });
-const limiter = createRateLimiter({ limit: CHECKS_PER_MINUTE, windowMs: 60_000, now: Date.now });
+const limiter = createRateLimiter({ limit: REQUESTS_PER_MINUTE, windowMs: 60_000, now: Date.now });
+const walletLimiter = createRateLimiter({ limit: WALLET_CHECKS_PER_MINUTE, windowMs: 60_000, now: Date.now });
 const webDir = fileURLToPath(new URL("../web/", import.meta.url));
-const server = createServer(createHandler({ service, limiter, trustProxy, webDir }));
+const server = createServer(createHandler({ service, limiter, walletLimiter, trustProxy, webDir }));
 server.requestTimeout = REQUEST_TIMEOUT_MS;
 server.headersTimeout = HEADERS_TIMEOUT_MS;
 server.maxConnections = MAX_CONNECTIONS;

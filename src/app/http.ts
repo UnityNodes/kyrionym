@@ -10,6 +10,7 @@ const API_ROUTES = ["/api/check", "/api/health", "/api/issuers", "/api/summary",
 export interface HandlerOptions {
   readonly service: Service;
   readonly limiter: RateLimiter;
+  readonly walletLimiter: RateLimiter;
   readonly trustProxy: boolean;
   readonly webDir?: string;
 }
@@ -44,11 +45,13 @@ function logError(error: unknown): void {
 }
 
 export function createHandler(options: HandlerOptions): (req: IncomingMessage, res: ServerResponse) => void {
-  const { service, limiter, trustProxy, webDir } = options;
+  const { service, limiter, walletLimiter, trustProxy, webDir } = options;
 
   async function check(req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
-    if (!limiter.allow(clientKey(req, trustProxy))) return send(res, 429, { ok: false, error: "Too many checks. Wait a minute and try again." });
+    const client = clientKey(req, trustProxy);
+    if (!limiter.allow(client)) return send(res, 429, { ok: false, error: "Too many checks. Wait a minute and try again." });
     const query = parseQuery(url.searchParams.get("q") ?? "");
+    if (query?.kind === "wallet" && !walletLimiter.allow(client)) return send(res, 429, { ok: false, error: "Too many wallet checks. Wait a minute and try again." });
     if (query === null) return send(res, 400, { ok: false, error: "Enter a wallet address or a symbol such as GOLD or NFLXon." });
     try {
       send(res, 200, { ok: true, data: await service.check(query) });

@@ -4,6 +4,8 @@
 
 Paste a wallet address or a symbol. Every tokenized stock, ETF or metal token in it gets one verdict, and the evidence row under it. It is for people who hold tokenized stocks, ETFs or gold, and for the portfolio trackers that show them a value.
 
+**Live: https://kyrionym.unitynodes.com** (pick a demo wallet or type GOLD, NFLX, KLAC).
+
 Entry for **Build with CMC: API Hackathon, Round 2**, track **Real World Assets**.
 
 ![The ledger page with a live wallet: 157 positions, the Netflix Ondo token flagged as an unreliable price, its 30 day ratio line open](docs/img/ledger-wallet-desktop.jpg)
@@ -178,7 +180,7 @@ pnpm typecheck
 | `GET /api/issuers`, `GET /api/issuers/<id>` | issuer scorecard and one issuer's tokens |
 | `GET /api/health` | liveness |
 
-Checks are limited to 20 per minute per client. If CoinMarketCap fails, the last good data is served marked `stale` for up to an hour, then the API answers 502.
+Wallet checks are limited to 20 per minute per client, everything else to 240 (it is served from cache). If CoinMarketCap fails, the last good data is served marked `stale` for up to an hour, then the API answers 502.
 
 ## Layout
 

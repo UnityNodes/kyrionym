@@ -17,8 +17,14 @@ writeFileSync(join(webDir, "fonts", "mono.woff2"), "font");
 
 const symbolResult: CheckResult = { kind: "symbol", asOf: "2026-11-23T00:00:00.000Z", stale: false, query: "GOLD", historyDays: 30, assets: [] };
 
-function startServer(service: Service, options: { limit?: number; trustProxy?: boolean } = {}): Promise<{ server: Server; base: string }> {
-  const handler = createHandler({ service, limiter: createRateLimiter({ limit: options.limit ?? 100, windowMs: 60_000, now: Date.now }), trustProxy: options.trustProxy ?? false, webDir });
+function startServer(service: Service, options: { limit?: number; walletLimit?: number; trustProxy?: boolean } = {}): Promise<{ server: Server; base: string }> {
+  const handler = createHandler({
+    service,
+    limiter: createRateLimiter({ limit: options.limit ?? 100, windowMs: 60_000, now: Date.now }),
+    walletLimiter: createRateLimiter({ limit: options.walletLimit ?? 100, windowMs: 60_000, now: Date.now }),
+    trustProxy: options.trustProxy ?? false,
+    webDir,
+  });
   const server = createServer(handler);
   return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve({ server, base: `http://127.0.0.1:${(server.address() as AddressInfo).port}` })));
 }
@@ -151,6 +157,20 @@ describe("http handler failures and limits", () => {
       const codes = [];
       for (let i = 0; i < 3; i++) codes.push((await fetch(`${base}/api/check?q=gold`)).status);
       assert.deepEqual(codes, [200, 200, 429]);
+    } finally {
+      server.close();
+    }
+  });
+
+  it("limits wallet checks on their own, without starving the rest of the page", async () => {
+    const service: Service = { warm: async () => undefined, summary: async () => ({ asOf: "", assets: 0, wrappers: 0, withHistory: 0, historyDays: null, evmChains: 0, solana: false, verdicts: {} }), series: async () => ({ asOf: "", historyDays: 30, series: {} }), issuers: async () => ({ asOf: "", issuers: [] }), issuer: async () => null, check: async () => symbolResult };
+    const { server, base } = await startServer(service, { limit: 100, walletLimit: 1 });
+    try {
+      const wallet = "0x1111111111111111111111111111111111111111";
+      assert.equal((await fetch(`${base}/api/check?q=${wallet}`)).status, 200);
+      assert.equal((await fetch(`${base}/api/check?q=${wallet}`)).status, 429);
+      assert.equal((await fetch(`${base}/api/check?q=gold`)).status, 200);
+      assert.equal((await fetch(`${base}/api/summary`)).status, 200);
     } finally {
       server.close();
     }
