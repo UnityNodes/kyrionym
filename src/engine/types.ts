@@ -30,13 +30,31 @@ export interface Consensus {
   readonly basis: ConsensusBasis;
 }
 
-export type ComparedVerdict = "SAME_UNIT" | "THIN" | "STALE" | "DIVERGENT";
+export interface DailyClose {
+  readonly day: string;
+  readonly close: number;
+}
+
+export type PriceHistory = ReadonlyMap<number, readonly DailyClose[]>;
+
+export interface RatioHistory {
+  readonly days: number;
+  readonly offDays: number;
+  readonly min: number;
+  readonly max: number;
+  readonly median: number;
+  readonly peerCryptoId: number;
+  readonly peerSymbol: string | null;
+}
+
+export type ComparedVerdict = "SAME_UNIT" | "THIN" | "STALE" | "DIVERGENT" | "UNRELIABLE_PRICE";
 export type UncomparedVerdict = "NO_PEERS" | "NO_PRICE" | "NO_CONSENSUS";
 export type Verdict = "DIFFERENT_UNIT" | ComparedVerdict | UncomparedVerdict;
 
 interface VerdictBase {
   readonly wrapper: Wrapper;
   readonly evidence: string;
+  readonly history: RatioHistory | null;
 }
 
 export type WrapperVerdict =
