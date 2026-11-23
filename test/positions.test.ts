@@ -6,7 +6,7 @@ import type { Asset, Wrapper } from "../src/engine/types.ts";
 import type { Holding } from "../src/wallet/types.ts";
 
 function wrapper(cryptoId: number, symbol: string, price: number | null, volume24h: number | null = 1000): Wrapper {
-  return { cryptoId, symbol, name: symbol, issuer: `${symbol} issuer`, price, marketCap: 1000, volume24h };
+  return { cryptoId, symbol, name: symbol, issuer: `${symbol} issuer`, issuerId: null, price, marketCap: 1000, volume24h };
 }
 
 const gold: Asset = {

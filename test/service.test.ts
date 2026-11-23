@@ -16,9 +16,9 @@ const gold: Asset = {
   assetType: "commodity",
   cmcAverage: 3622,
   wrappers: [
-    { cryptoId: 5176, symbol: "XAUt", name: "Tether Gold", issuer: "Tether", price: 3622, marketCap: 1, volume24h: 1 },
-    { cryptoId: 4705, symbol: "PAXG", name: "PAX Gold", issuer: "Paxos", price: 3624, marketCap: 1, volume24h: 1 },
-    { cryptoId: 22492, symbol: "VNXAU", name: "VNX Gold", issuer: "VNX", price: 115.85, marketCap: 1, volume24h: 1 },
+    { cryptoId: 5176, symbol: "XAUt", name: "Tether Gold", issuer: "Tether", issuerId: "i-tether", price: 3622, marketCap: 1, volume24h: 1 },
+    { cryptoId: 4705, symbol: "PAXG", name: "PAX Gold", issuer: "Paxos", issuerId: "i-paxos", price: 3624, marketCap: 1, volume24h: 1 },
+    { cryptoId: 22492, symbol: "VNXAU", name: "VNX Gold", issuer: "VNX", issuerId: "i-vnx", price: 115.85, marketCap: 1, volume24h: 1 },
   ],
 };
 
@@ -39,6 +39,13 @@ function fakeCmc(overrides: Partial<CmcClient> = {}): CmcClient & { readonly cou
       counts.history++;
       return new Map();
     },
+    fetchRwaInfo: async (ids) => new Map(ids.map((id) => [id, { primaryExchange: "COMEX", cik: null, website: null, founded: null }])),
+    fetchIssuers: async () => [
+      { issuerId: "i-paxos", name: "Paxos", website: "https://paxos.com", numTokens: 1 },
+      { issuerId: "i-vnx", name: "VNX", website: "https://vnx.li", numTokens: 1 },
+      { issuerId: "i-tether", name: "Tether Holdings", website: null, numTokens: 2 },
+    ],
+    fetchIssuer: async (id) => ({ issuerId: id, name: "VNX", website: "https://vnx.li", tokens: [{ cryptoId: 22492, symbol: "VNXAU", name: "VNX Gold", rwaId: 1 }], hasMore: false }),
     creditsUsed: () => 0,
     ...overrides,
   };
@@ -141,7 +148,7 @@ describe("createService", () => {
 
   it("rebuilds the address index when quotes list a wrapper it has not seen", async () => {
     let withNew = false;
-    const extra = { cryptoId: 999, symbol: "NEWG", name: "New gold", issuer: "New", price: 3620, marketCap: 1, volume24h: 1 };
+    const extra = { cryptoId: 999, symbol: "NEWG", name: "New gold", issuer: "New", issuerId: null, price: 3620, marketCap: 1, volume24h: 1 };
     const cmc = fakeCmc({
       fetchQuotes: async () => [withNew ? { ...gold, wrappers: [...gold.wrappers, extra] } : gold],
     });
@@ -190,6 +197,50 @@ describe("createService", () => {
     });
     await service(cmc).check({ kind: "symbol", symbol: "GOLD" });
     assert.deepEqual([...asked].sort((a, b) => a - b), [4705, 5176, 22492]);
+  });
+
+  it("attaches the listing facts of the underlying to a symbol answer", async () => {
+    const result = await service().check({ kind: "symbol", symbol: "GOLD" });
+    assert.ok(result.kind === "symbol");
+    if (result.kind !== "symbol") return;
+    assert.equal(result.assets[0]?.underlying?.primaryExchange, "COMEX");
+  });
+
+  it("answers without listing facts when RWA info fails", async () => {
+    const cmc = fakeCmc({ fetchRwaInfo: async () => Promise.reject(new Error("down")) });
+    const result = await service(cmc).check({ kind: "symbol", symbol: "GOLD" });
+    assert.ok(result.kind === "symbol");
+    if (result.kind !== "symbol") return;
+    assert.equal(result.assets[0]?.underlying, null);
+  });
+
+  it("scores every issuer by the verdicts of its wrappers", async () => {
+    const scorecard = await service().issuers();
+    const vnx = scorecard.issuers.find((i) => i.issuerId === "i-vnx");
+    assert.equal(vnx?.verdicts.DIFFERENT_UNIT, 1);
+    assert.equal(vnx?.flagged, 1);
+    const paxos = scorecard.issuers.find((i) => i.issuerId === "i-paxos");
+    assert.equal(paxos?.flagged, 0);
+    assert.equal(scorecard.issuers[0]?.issuerId, "i-vnx");
+  });
+
+  it("shows one issuer with each of its tokens and their verdicts", async () => {
+    const detail = await service().issuer("i-vnx");
+    assert.equal(detail?.name, "VNX");
+    assert.equal(detail?.tokens[0]?.verdict, "DIFFERENT_UNIT");
+    assert.equal(detail?.tokens[0]?.assetSymbol, "GOLD");
+  });
+
+  it("does not call CMC for an issuer id it does not know", async () => {
+    let asked = 0;
+    const cmc = fakeCmc({
+      fetchIssuer: async () => {
+        asked++;
+        throw new Error("should not be called");
+      },
+    });
+    assert.equal(await service(cmc).issuer("deadbeef"), null);
+    assert.equal(asked, 0);
   });
 
   it("treats an empty quotes answer as a failure, not as no assets", async () => {

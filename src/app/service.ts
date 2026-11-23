@@ -1,6 +1,7 @@
 import { createCached, type CachedValue } from "./cached.ts";
-import { toAssetView, toWalletView, type AssetView, type WalletView } from "./views.ts";
+import { toAssetView, toIssuerDetail, toIssuerSummary, toWalletView, type AssetView, type IssuerDetail, type IssuerSummary, type WalletView } from "./views.ts";
 import type { CmcClient } from "../cmc/client.ts";
+import type { IssuerPage, Underlying } from "../cmc/meta.ts";
 import { assessAsset } from "../engine/assess.ts";
 import { hasPrice } from "../engine/consensus.ts";
 import type { Asset, AssetReport, PriceHistory } from "../engine/types.ts";
@@ -25,10 +26,19 @@ interface Meta {
 
 export type CheckResult = (Meta & { readonly kind: "symbol"; readonly assets: readonly AssetView[] }) | (Meta & { readonly kind: "wallet"; readonly wallet: WalletView });
 
+export interface IssuerScorecard {
+  readonly asOf: string;
+  readonly issuers: readonly IssuerSummary[];
+}
+
 export interface Service {
   readonly check: (query: Query) => Promise<CheckResult>;
+  readonly issuers: () => Promise<IssuerScorecard>;
+  readonly issuer: (issuerId: string) => Promise<IssuerDetail | null>;
   readonly warm: () => Promise<void>;
 }
+
+const META_TTL_MS = 24 * 60 * 60 * 1000;
 
 export interface ServiceDeps {
   readonly cmc: CmcClient;
@@ -79,10 +89,14 @@ function comparableIds(assets: readonly Asset[]): readonly number[] {
   ];
 }
 
-function logHistoryFailure(error: unknown): null {
-  process.stderr.write(`price history unavailable, answering without it: ${error instanceof Error ? error.message : String(error)}\n`);
-  return null;
+function logFailure(what: string): (error: unknown) => null {
+  return (error) => {
+    process.stderr.write(`${what} unavailable, answering without it: ${error instanceof Error ? error.message : String(error)}\n`);
+    return null;
+  };
 }
+
+const logHistoryFailure = logFailure("price history");
 
 export function createService(deps: ServiceDeps): Service {
   const { cmc, chains, now } = deps;
@@ -98,6 +112,25 @@ export function createService(deps: ServiceDeps): Service {
     return { index: buildAddressIndex(info.entries, chains), rejectedIds: info.rejectedIds.length, builtFrom: new Set(ids) };
   }, { ttlMs: deps.indexTtlMs, now });
 
+  const issuerList = createCached(async () => cmc.fetchIssuers(), { ttlMs: META_TTL_MS, now });
+  const issuerPages = new Map<string, ReturnType<typeof createCached<IssuerPage>>>();
+  const underlyings = new Map<number, { readonly value: Underlying; readonly at: number }>();
+
+  async function underlyingFor(rwaIds: readonly number[]): Promise<ReadonlyMap<number, Underlying>> {
+    const missing = rwaIds.filter((id) => {
+      const hit = underlyings.get(id);
+      return hit === undefined || now() - hit.at >= META_TTL_MS;
+    });
+    if (missing.length > 0) {
+      const fetched = await cmc.fetchRwaInfo(missing).catch(logFailure("RWA info"));
+      for (const [id, value] of fetched ?? []) underlyings.set(id, { value, at: now() });
+    }
+    return new Map(rwaIds.flatMap((id) => {
+      const hit = underlyings.get(id);
+      return hit ? [[id, hit.value] as const] : [];
+    }));
+  }
+
   let memo: { readonly key: string; readonly reports: readonly AssetReport[] } | null = null;
 
   async function currentReports(): Promise<Reports> {
@@ -110,6 +143,19 @@ export function createService(deps: ServiceDeps): Service {
   }
 
   return {
+    issuers: async () => {
+      const [{ reports, quotes: q }, list] = await Promise.all([currentReports(), issuerList.get()]);
+      const issuers = list.value.map((i) => toIssuerSummary(i, reports)).sort((a, b) => b.flagged - a.flagged || b.wrappersPriced - a.wrappersPriced);
+      return { asOf: new Date(q.fetchedAt).toISOString(), issuers };
+    },
+    issuer: async (issuerId) => {
+      const known = (await issuerList.get()).value.find((i) => i.issuerId === issuerId);
+      if (!known) return null;
+      const cached = issuerPages.get(issuerId) ?? createCached(async () => cmc.fetchIssuer(issuerId), { ttlMs: META_TTL_MS, now });
+      issuerPages.set(issuerId, cached);
+      const [{ reports }, page] = await Promise.all([currentReports(), cached.get()]);
+      return toIssuerDetail(known, page.value, reports);
+    },
     warm: async () => {
       await quotes.get();
       await Promise.all([index.get(), history.get().catch(logHistoryFailure)]);
@@ -123,7 +169,9 @@ export function createService(deps: ServiceDeps): Service {
         historyDays: h === null ? null : HISTORY_DAYS,
       };
       if (query.kind === "symbol") {
-        return { ...meta, kind: "symbol", stale: q.stale || historyStale, assets: reports.filter((r) => matchesSymbol(r, query.symbol)).map(toAssetView) };
+        const matched = reports.filter((r) => matchesSymbol(r, query.symbol));
+        const facts = await underlyingFor(matched.map((r) => r.asset.rwaId));
+        return { ...meta, kind: "symbol", stale: q.stale || historyStale, assets: matched.map((r) => toAssetView(r, facts.get(r.asset.rwaId) ?? null)) };
       }
       const known = (await index.get()).value.builtFrom;
       if (wrapperIds(q.value).some((id) => !known.has(id))) index.invalidate();

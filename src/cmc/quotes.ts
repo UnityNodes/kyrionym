@@ -46,6 +46,7 @@ function parseWrapper(raw: unknown, where: string): Wrapper {
     symbol: stringOrNull(raw, "symbol", where),
     name: stringOrNull(raw, "name", where),
     issuer: stringOrNull(raw, "issuer_name", where),
+    issuerId: stringOrNull(raw, "issuer_id", where),
     price: numberOrNull(raw, "price", where),
     marketCap: numberOrNull(raw, "market_cap", where),
     volume24h: numberOrNull(raw, "volume_24h", where),

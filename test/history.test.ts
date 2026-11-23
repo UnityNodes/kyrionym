@@ -7,7 +7,7 @@ import { parseQuotesLatest } from "../src/cmc/quotes.ts";
 import type { Asset, DailyClose, PriceHistory, Wrapper, WrapperVerdict } from "../src/engine/types.ts";
 
 function wrapper(cryptoId: number, symbol: string, price: number, volume24h: number | null = 1000): Wrapper {
-  return { cryptoId, symbol, name: symbol, issuer: `${symbol} issuer`, price, marketCap: 1000, volume24h };
+  return { cryptoId, symbol, name: symbol, issuer: `${symbol} issuer`, issuerId: null, price, marketCap: 1000, volume24h };
 }
 
 function asset(wrappers: readonly Wrapper[]): Asset {

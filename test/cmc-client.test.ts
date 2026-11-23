@@ -128,6 +128,30 @@ describe("createCmcClient", () => {
     assert.equal(calls[0]?.url.searchParams.get("count"), "30");
   });
 
+  it("asks RWA info for many assets in one call per 100", async () => {
+    const { calls, fetchFn } = fakeFetch((url) => {
+      const ids = url.searchParams.get("rwa_id")?.split(",") ?? [];
+      const assets = ids.map((id) => ({ rwa_id: Number(id), primary_exchange: "Nasdaq", cik: null, website: null, founded: null }));
+      return { status: 200, body: { status: { error_code: "0" }, data: { rwa_assets: assets } } };
+    });
+    const info = await createCmcClient({ apiKey: "k", fetchFn }).fetchRwaInfo(Array.from({ length: 120 }, (_, i) => i + 1));
+    assert.equal(info.size, 120);
+    assert.equal(calls.length, 2);
+    assert.equal(calls[0]?.url.pathname, "/v5/real-world-assets/info");
+  });
+
+  it("walks an issuer's token pages", async () => {
+    const { calls, fetchFn } = fakeFetch((url) => {
+      const start = Number(url.searchParams.get("start"));
+      const tokens = Array.from({ length: start === 1 ? 250 : 10 }, (_, i) => ({ crypto_id: start + i, symbol: `T${start + i}`, name: "t", rwa_id: 1 }));
+      return { status: 200, body: { status: { error_code: "0" }, data: { name: "Backed Assets", website: "https://x", issuer_id: "abc", tokens, has_more: start === 1 } } };
+    });
+    const page = await createCmcClient({ apiKey: "k", fetchFn }).fetchIssuer("abc");
+    assert.equal(page.tokens.length, 260);
+    assert.equal(calls.length, 2);
+    assert.equal(calls[0]?.url.searchParams.get("issuer_id"), "abc");
+  });
+
   it("names the HTTP status when CMC answers with something other than JSON", async () => {
     const fetchFn = async (): Promise<Response> => new Response("<html>bad gateway</html>", { status: 502 });
     await assert.rejects(createCmcClient({ apiKey: "k", fetchFn }).fetchInfo([1]), /HTTP 502/);

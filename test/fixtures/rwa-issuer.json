@@ -1,0 +1,91 @@
+{
+ "data": {
+  "name": "Backed Assets",
+  "website": "https://assets.backed.fi/",
+  "tokens": [
+   {
+    "name": "Coinbase tokenized stock (xStock)",
+    "symbol": "COINX",
+    "crypto_id": 36989,
+    "rwa_id": 82
+   },
+   {
+    "name": "NVIDIA tokenized stock (xStock)",
+    "symbol": "NVDAX",
+    "crypto_id": 36992,
+    "rwa_id": 2
+   },
+   {
+    "name": "Apple tokenized stock (xStock)",
+    "symbol": "AAPLX",
+    "crypto_id": 36994,
+    "rwa_id": 3
+   },
+   {
+    "name": "MicroStrategy tokenized stock (xStock)",
+    "symbol": "MSTRX",
+    "crypto_id": 37003,
+    "rwa_id": 114
+   },
+   {
+    "name": "Tesla tokenized stock (xStock)",
+    "symbol": "TSLAX",
+    "crypto_id": 37004,
+    "rwa_id": 14
+   },
+   {
+    "name": "Circle tokenized stock (xStock)",
+    "symbol": "CRCLX",
+    "crypto_id": 37005,
+    "rwa_id": 115
+   },
+   {
+    "name": "SP500 tokenized ETF (xStock)",
+    "symbol": "SPYX",
+    "crypto_id": 37006,
+    "rwa_id": 86
+   },
+   {
+    "name": "Abbott tokenized stock (xStock)",
+    "symbol": "ABTX",
+    "crypto_id": 37010,
+    "rwa_id": 112
+   },
+   {
+    "name": "AbbVie tokenized stock (xStock)",
+    "symbol": "ABBVX",
+    "crypto_id": 37011,
+    "rwa_id": 21
+   },
+   {
+    "name": "Accenture tokenized stock (xStock)",
+    "symbol": "ACNX",
+    "crypto_id": 37012,
+    "rwa_id": 136
+   },
+   {
+    "name": "Alphabet tokenized stock (xStock)",
+    "symbol": "GOOGLX",
+    "crypto_id": 37013,
+    "rwa_id": 4
+   },
+   {
+    "name": "Amazon tokenized stock (xStock)",
+    "symbol": "AMZNX",
+    "crypto_id": 37014,
+    "rwa_id": 6
+   }
+  ],
+  "issuer_id": "6878977dcbbf471de3366e85",
+  "num_tokens": 1218,
+  "total_size": 1218,
+  "has_more": true
+ },
+ "status": {
+  "timestamp": "2026-11-23T08:39:15.951Z",
+  "error_code": "0",
+  "error_message": "",
+  "elapsed": 4,
+  "credit_count": 1
+ }
+}

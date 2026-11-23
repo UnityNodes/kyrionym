@@ -1,3 +1,4 @@
+import type { Issuer, IssuerPage, Underlying } from "../cmc/meta.ts";
 import type { AssetReport, CmcAverageCheck, Consensus, RatioHistory, UnitMatch, Verdict, WrapperVerdict } from "../engine/types.ts";
 import type { Position, PositionsResult } from "../positions.ts";
 import type { AddressIndex } from "../wallet/address-index.ts";
@@ -8,6 +9,7 @@ export interface WrapperView {
   readonly symbol: string | null;
   readonly name: string | null;
   readonly issuer: string | null;
+  readonly issuerId: string | null;
   readonly price: number | null;
   readonly marketCap: number | null;
   readonly volume24h: number | null;
@@ -23,6 +25,7 @@ export interface AssetView {
   readonly symbol: string;
   readonly name: string;
   readonly assetType: string;
+  readonly underlying: Underlying | null;
   readonly consensus: Consensus | null;
   readonly cmcAverage: CmcAverageCheck;
   readonly wrappers: readonly WrapperView[];
@@ -75,6 +78,7 @@ export function toWrapperView(w: WrapperVerdict): WrapperView {
     symbol: wrapper.symbol,
     name: wrapper.name,
     issuer: wrapper.issuer,
+    issuerId: wrapper.issuerId,
     price: wrapper.price,
     marketCap: wrapper.marketCap,
     volume24h: wrapper.volume24h,
@@ -86,13 +90,14 @@ export function toWrapperView(w: WrapperVerdict): WrapperView {
   };
 }
 
-export function toAssetView(report: AssetReport): AssetView {
+export function toAssetView(report: AssetReport, underlying: Underlying | null): AssetView {
   const { asset } = report;
   return {
     rwaId: asset.rwaId,
     symbol: asset.symbol,
     name: asset.name,
     assetType: asset.assetType,
+    underlying,
     consensus: report.consensus,
     cmcAverage: report.cmcAverage,
     wrappers: report.wrappers.map(toWrapperView),
@@ -138,5 +143,60 @@ export function toWalletView(wallet: WalletRead, result: PositionsResult, index:
       malformedAddresses: [...index.invalid].map(([chainKey, count]) => ({ chainKey, count })),
       rejectedIds,
     },
+  };
+}
+
+export interface IssuerSummary {
+  readonly issuerId: string;
+  readonly name: string;
+  readonly website: string | null;
+  readonly numTokens: number;
+  readonly wrappersPriced: number;
+  readonly flagged: number;
+  readonly verdicts: Partial<Record<Verdict, number>>;
+}
+
+export interface IssuerTokenView {
+  readonly cryptoId: number;
+  readonly symbol: string | null;
+  readonly name: string | null;
+  readonly assetSymbol: string | null;
+  readonly verdict: Verdict | null;
+  readonly evidence: string | null;
+}
+
+export interface IssuerDetail extends IssuerSummary {
+  readonly tokens: readonly IssuerTokenView[];
+}
+
+const FLAGGED: readonly Verdict[] = ["DIFFERENT_UNIT", "UNRELIABLE_PRICE", "DIVERGENT", "STALE"];
+
+function verdictsOf(issuerId: string, reports: readonly AssetReport[]): readonly WrapperVerdict[] {
+  return reports.flatMap((r) => r.wrappers.filter((w) => w.wrapper.issuerId === issuerId));
+}
+
+export function toIssuerSummary(issuer: Issuer, reports: readonly AssetReport[]): IssuerSummary {
+  const own = verdictsOf(issuer.issuerId, reports);
+  const verdicts = own.reduce<Partial<Record<Verdict, number>>>((acc, w) => ({ ...acc, [w.verdict]: (acc[w.verdict] ?? 0) + 1 }), {});
+  return {
+    issuerId: issuer.issuerId,
+    name: issuer.name,
+    website: issuer.website,
+    numTokens: issuer.numTokens,
+    wrappersPriced: own.filter((w) => w.wrapper.price !== null && w.wrapper.price > 0).length,
+    flagged: own.filter((w) => FLAGGED.includes(w.verdict)).length,
+    verdicts,
+  };
+}
+
+export function toIssuerDetail(issuer: Issuer, page: IssuerPage, reports: readonly AssetReport[]): IssuerDetail {
+  const byId = new Map(reports.flatMap((r) => r.wrappers.map((w) => [w.wrapper.cryptoId, { report: r, w }] as const)));
+  return {
+    ...toIssuerSummary(issuer, reports),
+    website: page.website ?? issuer.website,
+    tokens: page.tokens.map((t) => {
+      const found = byId.get(t.cryptoId);
+      return { cryptoId: t.cryptoId, symbol: t.symbol, name: t.name, assetSymbol: found?.report.asset.symbol ?? null, verdict: found?.w.verdict ?? null, evidence: found?.w.evidence ?? null };
+    }),
   };
 }

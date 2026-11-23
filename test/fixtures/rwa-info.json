@@ -1,0 +1,76 @@
+{
+ "data": {
+  "rwa_assets": [
+   {
+    "name": "Gold",
+    "symbol": "GOLD",
+    "slug": "gold",
+    "website": null,
+    "employees": null,
+    "founded": null,
+    "industry": null,
+    "cik": null,
+    "about": {
+     "description": "### What is gold, and why is it considered a safe-haven asset?\n\nWhen markets turn volatile, many investors shift to asse",
+     "logo": null,
+     "website": null,
+     "date_added": "2025-07-17T06:57:15.000Z"
+    },
+    "rwa_id": 1,
+    "asset_type": "commodity",
+    "rwa_rank": 1,
+    "has_tokens": true,
+    "primary_exchange": null
+   },
+   {
+    "name": "Apple Inc.",
+    "symbol": "AAPL",
+    "slug": "apple",
+    "website": "https://www.apple.com",
+    "employees": 164000,
+    "founded": "1976-03-31",
+    "industry": "Electronic Computers",
+    "cik": "0000320193",
+    "about": {
+     "description": "### What is Apple Inc., and when was it founded?\n\nRetail investors often struggle to differentiate between tech brands t",
+     "logo": null,
+     "website": "https://www.apple.com",
+     "date_added": "2025-07-17T06:38:59.000Z"
+    },
+    "rwa_id": 3,
+    "asset_type": "stock",
+    "rwa_rank": 2,
+    "has_tokens": true,
+    "primary_exchange": "Nasdaq"
+   },
+   {
+    "name": "Galaxy Digital Inc",
+    "symbol": "GLXY",
+    "slug": "galaxy-digital",
+    "website": "https://www.galaxy.com",
+    "employees": 520,
+    "founded": "2018-01-01",
+    "industry": "Security Brokers, Dealers & Flotation Companies",
+    "cik": "0001859392",
+    "about": {
+     "description": "Galaxy Digital Inc is engaged in digital assets and data center infrastructure, delivering solutions that accelerate pro",
+     "logo": null,
+     "website": "https://www.galaxy.com",
+     "date_added": "2025-09-04T04:26:21.000Z"
+    },
+    "rwa_id": 212,
+    "asset_type": "stock",
+    "rwa_rank": 1865,
+    "has_tokens": true,
+    "primary_exchange": "Nasdaq"
+   }
+  ]
+ },
+ "status": {
+  "timestamp": "2026-11-23T08:39:15.776Z",
+  "error_code": "0",
+  "error_message": "",
+  "elapsed": 3,
+  "credit_count": 1
+ }
+}

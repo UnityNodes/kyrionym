@@ -1,6 +1,7 @@
 import { parseInfo } from "./info.ts";
 import { assertCmcOk, parseQuotesLatest } from "./quotes.ts";
 import { parseOhlcvHistory } from "./history.ts";
+import { parseIssuerPage, parseIssuersList, parseRwaInfo, type Issuer, type IssuerPage, type Underlying } from "./meta.ts";
 import type { Asset, DailyClose, PriceHistory } from "../engine/types.ts";
 import type { ContractEntry } from "../wallet/types.ts";
 
@@ -10,6 +11,8 @@ const PAGE_SIZE = 250;
 const QUOTE_BATCH = 250;
 const INFO_BATCH = 100;
 const HISTORY_BATCH = 100;
+const INFO_RWA_BATCH = 100;
+const MAX_ISSUER_PAGES = 20;
 const INVALID_IDS = /Invalid value for 'id': '([\d,]+)'/;
 const MAX_MAP_PAGES = 100;
 
@@ -23,6 +26,9 @@ export interface CmcClient {
   readonly fetchQuotes: (rwaIds: readonly number[]) => Promise<readonly Asset[]>;
   readonly fetchInfo: (cryptoIds: readonly number[]) => Promise<InfoResult>;
   readonly fetchHistory: (cryptoIds: readonly number[], days: number) => Promise<PriceHistory>;
+  readonly fetchRwaInfo: (rwaIds: readonly number[]) => Promise<ReadonlyMap<number, Underlying>>;
+  readonly fetchIssuers: () => Promise<readonly Issuer[]>;
+  readonly fetchIssuer: (issuerId: string) => Promise<IssuerPage>;
   readonly creditsUsed: () => number;
 }
 
@@ -115,6 +121,34 @@ export function createCmcClient(options: CmcClientOptions): CmcClient {
         for (const [id, closes] of part) merged.set(id, closes);
       }
       return merged;
+    },
+    fetchRwaInfo: async (rwaIds) => {
+      const merged = new Map<number, Underlying>();
+      for (const ids of chunk(rwaIds, INFO_RWA_BATCH)) {
+        for (const [id, u] of parseRwaInfo(await request("/v5/real-world-assets/info", { rwa_id: ids.join(",") }))) merged.set(id, u);
+      }
+      return merged;
+    },
+    fetchIssuers: async () => {
+      const all: Issuer[] = [];
+      for (let page = 0, start = 1; page < MAX_ISSUER_PAGES; page++, start += PAGE_SIZE) {
+        const { issuers, hasMore } = parseIssuersList(await request("/v5/real-world-assets/issuers/list", { start: String(start), limit: String(PAGE_SIZE) }));
+        all.push(...issuers);
+        if (!hasMore || issuers.length === 0) return all;
+      }
+      throw new Error(`issuers list did not end within ${MAX_ISSUER_PAGES} pages`);
+    },
+    fetchIssuer: async (issuerId) => {
+      const pages: IssuerPage[] = [];
+      for (let page = 0, start = 1; page < MAX_ISSUER_PAGES; page++, start += PAGE_SIZE) {
+        const p = parseIssuerPage(await request("/v5/real-world-assets/issuers", { issuer_id: issuerId, start: String(start), limit: String(PAGE_SIZE) }));
+        pages.push(p);
+        if (!p.hasMore || p.tokens.length === 0) {
+          const first = pages[0] ?? p;
+          return { ...first, tokens: pages.flatMap((x) => x.tokens), hasMore: false };
+        }
+      }
+      throw new Error(`issuer ${issuerId} did not end within ${MAX_ISSUER_PAGES} pages`);
     },
     creditsUsed: () => credits,
   };

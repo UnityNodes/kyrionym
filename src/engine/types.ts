@@ -3,6 +3,7 @@ export interface Wrapper {
   readonly symbol: string | null;
   readonly name: string | null;
   readonly issuer: string | null;
+  readonly issuerId: string | null;
   readonly price: number | null;
   readonly marketCap: number | null;
   readonly volume24h: number | null;

@@ -4,7 +4,7 @@ import { assessAsset } from "../src/engine/assess.ts";
 import type { Asset, AssetReport, Wrapper, WrapperVerdict } from "../src/engine/types.ts";
 
 function wrapper(symbol: string, price: number | null, volume24h: number | null = 1000, marketCap: number | null = 1000): Wrapper {
-  return { cryptoId: symbol.length * 1000 + (price ?? 0), symbol, name: `${symbol} token`, issuer: `${symbol} issuer`, price, marketCap, volume24h };
+  return { cryptoId: symbol.length * 1000 + (price ?? 0), symbol, name: `${symbol} token`, issuer: `${symbol} issuer`, issuerId: null, price, marketCap, volume24h };
 }
 
 function asset(wrappers: readonly Wrapper[], cmcAverage: number | null = null): Asset {
