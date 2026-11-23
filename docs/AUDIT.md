@@ -24,7 +24,7 @@ Each flagged wrapper was checked against what the issuer says one token is, the 
 - **Gram tokens are right.** CGO, VNXAU and GRAMS are one gram each; their CoinMarketCap prices match spot per gram within 0.1%.
 - **Ondo tokens kept their share count through splits.** KLACon is 10.0366 KLA shares (KLA split 10 for 1 on 11 Jun 2026), SNDKon 8 (SanDisk 8 for 1, 20 Nov 2026), NOWon 5 (ServiceNow 5 for 1, 17 Dec 2025), CRWDon 4, CVNAon 5. CoinMarketCap prices them per token, so a holding's value is right.
 - **NFLXon is 10 Netflix shares, and its CoinMarketCap price is not.** CoinMarketCap mixes venues that quote one share (about $57.8) with venues that quote ten (about $577). In the 30 days to 22 Nov the ratio sat near 10 on every Saturday and Sunday and near 4 on weekdays.
-- **CRWDX's CoinMarketCap price disagrees with every venue CoinMarketCap lists for it** (about $212.7 per token against CoinMarketCap's $85 to $90).
+- **CRWDX's CoinMarketCap price disagrees with every venue CoinMarketCap lists for it** (about $212.7 per token against CoinMarketCap's $85 to $93).
 - **Share ratios on pre-IPO tokens are approximate.** PreStocks SPACEX carries an on-chain multiplier of 5 and trades about 19% below five listed shares, which reads as a steady x4. Tessera's tSpaceX is a loan participation right, not equity. The audit shows the steady ratio; it cannot read the token's terms.
 
 ## Reproduce
@@ -37,26 +37,26 @@ About 225 credits per run (history is about 1 credit per 100 daily closes).
 
 ## Snapshot
 
-Generated 2026-11-23T11:22:39.992Z by `pnpm audit:cmc` from live CoinMarketCap data.
+Generated 2026-11-23T13:38:42.438Z by `pnpm audit:cmc` from live CoinMarketCap data.
 
 Assets with tokens: 915. Wrappers: 1820. Wrappers with 30-day history: 751.
 
 | Verdict | Wrappers |
 |---|---|
 | NO_PRICE | 902 |
-| SAME_UNIT | 524 |
-| THIN | 210 |
+| SAME_UNIT | 535 |
+| THIN | 198 |
 | NO_PEERS | 164 |
 | DIFFERENT_UNIT | 11 |
-| STALE | 7 |
+| STALE | 8 |
 | UNRELIABLE_PRICE | 2 |
 
 ## CMC average_tokenized_price that matches no wrapper (2)
 
 | Asset | CMC average | Consensus of wrappers | Ratio |
 |---|---|---|---|
-| KLAC | $1,088.59 | $134.71 | ×8.08 |
-| NOW | $385.20 | $90.88 | ×4.24 |
+| KLAC | $1,074.75 | $134.38 | ×8.00 |
+| NOW | $385.51 | $90.18 | ×4.28 |
 
 ## Issuers with flagged wrappers
 
@@ -68,7 +68,7 @@ Assets with tokens: 915. Wrappers: 1820. Wrappers with 30-day history: 751.
 | Hyperliquid Assets | 12 | 0 | 0 | 0 | 3 |
 | Ondo Assets | 212 | 5 | 1 | 0 | 0 |
 | PreStocks Assets | 2 | 1 | 0 | 0 | 0 |
-| Robinhood | 99 | 0 | 0 | 0 | 2 |
+| Robinhood | 99 | 0 | 0 | 0 | 3 |
 | Tessera Assets | 1 | 1 | 0 | 0 | 0 |
 | Token | 1 | 1 | 0 | 0 | 0 |
 | VNX | 1 | 1 | 0 | 0 | 0 |
@@ -77,39 +77,40 @@ Assets with tokens: 915. Wrappers: 1820. Wrappers with 30-day history: 751.
 
 | Asset | Wrapper | Price | Consensus | Today | 30-day ratio | Detail |
 |---|---|---|---|---|---|---|
-| NFLX | NFLXon (Ondo Assets) | $497.94 | $57.94 | ×8.59 | ×3.53 to ×10.04 vs NFLX, 30 d |  |
-| CRWD | CRWDX (Backed Assets) | $89.65 | $207.63 | ×1/2.32 | ×1/3.83 to -20.4% vs CRWDB, 30 d |  |
+| NFLX | NFLXon (Ondo Assets) | $451.79 | $57.87 | ×7.81 | ×3.53 to ×10.04 vs NFLX, 30 d |  |
+| CRWD | CRWDX (Backed Assets) | $93.21 | $211.59 | ×1/2.27 | ×1/3.83 to -20.4% vs CRWDB, 30 d |  |
 
 ## Different unit, steady over the month (11)
 
 | Asset | Wrapper | Price | Consensus | Today | 30-day ratio | Detail |
 |---|---|---|---|---|---|---|
-| GOLD | CGO (Comtech Gold) | $116.16 | $3,608.88 | ×1/31.07 | ×1/31.46 to ×1/31.05 vs XAUM, 30 d | grams per troy ounce |
-| GOLD | VNXAU (VNX) | $115.90 | $3,608.88 | ×1/31.14 | ×1/31.61 to ×1/30.34 vs XAUM, 30 d | grams per troy ounce |
-| SILVER | GRAMS (Token) | $1.37 | $42.60 | ×1/31.11 | ×1/31.18 to ×1/30.81 vs XAG, 30 d | grams per troy ounce |
-| SPCX | SPACEX (PreStocks Assets) | $533.57 | $131.66 | ×4.05 | ×3.81 to ×4.16 vs SPCX, 30 d | 4 : 1 share basis |
-| SPCX | tSpaceX (Tessera Assets) | $499.95 | $131.66 | ×3.80 | ×3.72 to ×4.21 vs wSPCXx, 30 d | 4 : 1 share basis |
-| SNDK | SNDKon (Ondo Assets) | $679.29 | $84.55 | ×8.03 | ×7.88 to ×8.30 vs SNDKB, 30 d | 8 : 1 share basis |
-| SNDK | SNDK (Backpack) | $675.53 | $84.55 | ×7.99 | ×7.97 to ×8.03 vs SNDKB, 30 d | 8 : 1 share basis |
-| KLAC | KLACon (Ondo Assets) | $1,370.44 | $134.71 | ×10.17 | ×9.74 to ×10.53 vs KLACx, 30 d | 10 : 1 unit basis |
-| CRWD | CRWDon (Ondo Assets) | $847.04 | $207.63 | ×4.08 | ×3.95 to ×4.07 vs CRWDB, 30 d | 4 : 1 share basis |
-| CVNA | CVNAon (Ondo Assets) | $321.63 | $65.94 | ×4.88 | ×4.95 to ×5.36 vs CVNAx, 11 d | 5 : 1 share basis |
-| NOW | NOWon (Ondo Assets) | $452.00 | $90.88 | ×4.97 | ×4.94 to ×5.03 vs rNOW, 30 d | 5 : 1 share basis |
+| GOLD | CGO (Comtech Gold) | $116.31 | $3,610.78 | ×1/31.05 | ×1/31.46 to ×1/31.05 vs XAUM, 30 d | grams per troy ounce |
+| GOLD | VNXAU (VNX) | $115.91 | $3,610.78 | ×1/31.15 | ×1/31.61 to ×1/30.34 vs XAUM, 30 d | grams per troy ounce |
+| SILVER | GRAMS (Token) | $1.36 | $42.38 | ×1/31.11 | ×1/31.18 to ×1/30.81 vs XAG, 30 d | grams per troy ounce |
+| SPCX | SPACEX (PreStocks Assets) | $530.20 | $131.48 | ×4.03 | ×3.81 to ×4.16 vs SPCX, 30 d | 4 : 1 share basis |
+| SPCX | tSpaceX (Tessera Assets) | $503.68 | $131.48 | ×3.83 | ×3.72 to ×4.21 vs wSPCXx, 30 d | 4 : 1 share basis |
+| SNDK | SNDKon (Ondo Assets) | $668.91 | $83.86 | ×7.98 | ×7.88 to ×8.30 vs SNDKB, 30 d | 8 : 1 share basis |
+| SNDK | SNDK (Backpack) | $669.18 | $83.86 | ×7.98 | ×7.97 to ×8.03 vs SNDKB, 30 d | 8 : 1 share basis |
+| KLAC | KLACon (Ondo Assets) | $1,354.76 | $134.38 | ×10.08 | ×9.74 to ×10.53 vs KLACx, 30 d | 10 : 1 unit basis |
+| CRWD | CRWDon (Ondo Assets) | $847.74 | $211.59 | ×4.01 | ×3.95 to ×4.07 vs CRWDB, 30 d | 4 : 1 share basis |
+| CVNA | CVNAon (Ondo Assets) | $321.63 | $66.04 | ×4.87 | ×4.95 to ×5.36 vs CVNAx, 11 d | 5 : 1 share basis |
+| NOW | NOWon (Ondo Assets) | $450.36 | $90.18 | ×4.99 | ×4.94 to ×5.03 vs rNOW, 30 d | 5 : 1 share basis |
 
 ## Divergent (0)
 
 | Asset | Wrapper | Price | Consensus | Today | 30-day ratio | Detail |
 |---|---|---|---|---|---|---|
 
-## Stale (7)
+## Stale (8)
 
 | Asset | Wrapper | Price | Consensus | Today | 30-day ratio | Detail |
 |---|---|---|---|---|---|---|
-| AMZN | AMZN (Hyperliquid Assets) | $202.95 | $256.96 | -21.0% | -25.1% to -8.7% vs rAMZN, 30 d |  |
-| MU | wMUx (Backed Assets) | $802.67 | $629.45 | +27.5% | -2.0% to +31.9% vs MUon, 30 d |  |
-| TSLA | TSLA (Hyperliquid Assets) | $201.96 | $360.22 | -43.9% | -49.4% to -8.2% vs WTSLAX, 30 d |  |
-| SNDK | wSNDKx (Backed Assets) | $1,410.66 | $84.55 | ×16.68 | ×7.84 to ×17.46 vs SNDK, 30 d |  |
-| QQQ | QQQ (Hyperliquid Assets) | $1,099.75 | $631.45 | +74.2% | -13.4% to +77.6% vs wQQQx, 30 d |  |
-| FLNC | FLNC (Robinhood) | $5.13 | $3.77 | +36.0% | -9.6% to +44.3% vs FLNCB, 30 d |  |
-| LUNR | LUNR (Robinhood) | $12.13 | $9.50 | +27.7% | -17.3% to +33.1% vs LUNRx, 30 d |  |
+| AMZN | AMZN (Hyperliquid Assets) | $202.95 | $254.52 | -20.3% | -25.1% to -8.7% vs rAMZN, 30 d |  |
+| MU | wMUx (Backed Assets) | $802.67 | $626.55 | +28.1% | -2.0% to +31.9% vs MUon, 30 d |  |
+| TSLA | TSLA (Hyperliquid Assets) | $201.96 | $362.39 | -44.3% | -49.4% to -8.2% vs WTSLAX, 30 d |  |
+| SNDK | wSNDKx (Backed Assets) | $1,410.66 | $83.86 | ×16.82 | ×7.84 to ×17.46 vs SNDK, 30 d |  |
+| QQQ | QQQ (Hyperliquid Assets) | $1,099.75 | $630.42 | +74.4% | -13.4% to +77.6% vs wQQQx, 30 d |  |
+| RGTI | RGTI (Robinhood) | $9.63 | $7.67 | +25.6% | -11.7% to +30.8% vs rRGTI, 30 d |  |
+| FLNC | FLNC (Robinhood) | $5.13 | $3.72 | +37.9% | -9.6% to +44.3% vs FLNCB, 30 d |  |
+| LUNR | LUNR (Robinhood) | $12.13 | $9.53 | +27.2% | -17.3% to +33.1% vs LUNRx, 30 d |  |
 

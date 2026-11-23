@@ -18,16 +18,16 @@ Audit of all 915 tokenized assets with tokens on 23 Nov 2026 (1,820 wrapper toke
 
 | Verdict | Wrappers | Example |
 |---|---|---|
-| Unreliable price | 2 | NFLXon (Ondo) is 10 Netflix shares. On CoinMarketCap it reads about 10x the other Netflix tokens on every Saturday and Sunday and about 4x on weekdays: its price mixes venues that quote one share with venues that quote ten, so the value a tracker shows for it is wrong most of the week. CRWDX (Backed) is priced at about $90 while every venue CoinMarketCap lists for it trades near $212. |
-| Other unit | 11 | Information, not a fault. CGO (Comtech Gold) is one gram of gold at $116.16 where the others are one troy ounce at $3,608.88, steady on 30 of 30 days. KLACon, SNDKon and NOWon (Ondo) kept their share count through stock splits: one token is 10, 8 and 5 shares. CoinMarketCap prices them per token, so the value of a holding stands. |
-| Stale | 7 | TSLA on Hyperliquid Assets at $201.96 while the other Tesla tokens sit near $360, with no trades. |
-| Same unit | 524 | XAUt and PAXG within 0.1% of the gold consensus. |
+| Unreliable price | 2 | NFLXon (Ondo) is 10 Netflix shares. On CoinMarketCap it reads about 10x the other Netflix tokens on every Saturday and Sunday and about 4x on weekdays: its price mixes venues that quote one share with venues that quote ten, so the value a tracker shows for it is wrong most of the week. CRWDX (Backed) is priced at about $93 while every venue CoinMarketCap lists for it trades near $212. |
+| Other unit | 11 | Information, not a fault. CGO (Comtech Gold) is one gram of gold at $116.31 where the others are one troy ounce at $3,610.78, steady on 30 of 30 days. KLACon, SNDKon and NOWon (Ondo) kept their share count through stock splits: one token is 10, 8 and 5 shares. CoinMarketCap prices them per token, so the value of a holding stands. |
+| Stale | 8 | TSLA on Hyperliquid Assets at $201.96 while the other Tesla tokens sit near $360, with no trades. |
+| Same unit | 535 | XAUt and PAXG within 0.1% of the gold consensus. |
 
 Every flagged wrapper was checked against what its issuer says one token is and against the stock split filings; [docs/AUDIT.md](docs/AUDIT.md) lists the results.
 
 Two findings sit under the verdicts:
 
-- **CoinMarketCap's own `average_tokenized_price` mixes units.** For KLA it read $1,088.59 while the KLA wrappers sat at about $135 and $1,370: the average describes no token anyone holds.
+- **CoinMarketCap's own `average_tokenized_price` mixes units.** For KLA it read $1,074.75 while the KLA wrappers sat at about $134 and $1,355: the average describes no token anyone holds.
 - **A one-day snapshot is not enough.** On a Saturday NFLXon looks like a clean tenfold unit; on a Wednesday it looks like a fourfold one. Kyrionym only calls another unit when the ratio held over the month, and calls a price unreliable when the token is off the others today and its own price keeps jumping.
 
 ### Who already noticed what
