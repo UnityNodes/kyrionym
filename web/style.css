@@ -53,7 +53,8 @@ body { margin: 0; background: #07090b; color: #c9d1d9; }
 .v-ledger .lg-head { position: sticky; top: 0; z-index: 30; background: var(--bg); border-bottom: 1px solid var(--line); padding-left: var(--gl); padding-right: var(--gr); }
 .v-ledger .lg-head-in { max-width: 1360px; margin: 0 auto; height: var(--hh); display: flex; align-items: center; gap: 24px; }
 .v-ledger .lg-mark { display: flex; align-items: center; gap: 10px; font-family: var(--disp); font-weight: 700; font-size: 19px; letter-spacing: 0.02em; color: var(--hi); white-space: nowrap; }
-.v-ledger .lg-mark-k { display: inline-grid; place-items: center; width: 26px; height: 26px; background: var(--acc); color: var(--bg); font-size: 16px; font-weight: 800; }
+.v-ledger .lg-mark-k { display: inline-flex; align-items: center; gap: 1px; color: var(--hi); font-size: 21px; font-weight: 900; letter-spacing: 0; line-height: 1; }
+.v-ledger .lg-mark-k i { font-style: normal; color: var(--acc); }
 .v-ledger .lg-snap { font-family: var(--mono); font-size: 12px; color: var(--mute); white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .v-ledger .lg-nav { margin-left: auto; display: flex; gap: 2px; min-width: 0; }
 .v-ledger .lg-nav button { appearance: none; background: none; border: 0; cursor: pointer; height: 44px; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--fg); white-space: nowrap; transition: color 0.15s ease, background-color 0.15s ease; }
