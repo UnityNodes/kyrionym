@@ -6,6 +6,8 @@ Paste a wallet address or a symbol. Every tokenized stock, ETF or metal token in
 
 **Live: https://kyrionym.unitynodes.com** (pick a demo wallet or type GOLD, NFLX, KLAC).
 
+**Demo video (1:40): https://youtu.be/JkBNfhvG-p0**
+
 Entry for **Build with CMC: API Hackathon, Round 2**, track **Real World Assets**.
 
 ![The ledger page with a live wallet: 157 positions, the Netflix Ondo token flagged as an unreliable price with its weekend and weekday levels, five Ondo tokens shown as another unit](docs/img/ledger-wallet-desktop.jpg)
