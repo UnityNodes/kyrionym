@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { createHandler } from "./app/http.ts";
 import { createRateLimiter } from "./app/rate-limit.ts";
 import { createService } from "./app/service.ts";
+import { createFileSnapshots } from "./app/snapshot.ts";
 import { createCmcClient } from "./cmc/client.ts";
 import type { AddressIndex } from "./wallet/address-index.ts";
 import { CHAINS } from "./wallet/chains.ts";
@@ -28,6 +29,7 @@ function readerFor(index: AddressIndex): (chain: Chain) => ChainReader {
 const port = Number(process.env.PORT ?? DEFAULT_PORT);
 const host = process.env.HOST ?? "127.0.0.1";
 const trustProxy = process.env.TRUST_PROXY === "1";
+const stateDir = process.env.STATE_DIRECTORY?.split(":")[0];
 if (!Number.isInteger(port) || port <= 0) throw new Error(`PORT is not a valid port: ${process.env.PORT}`);
 if (trustProxy && host !== "127.0.0.1" && host !== "::1") throw new Error("TRUST_PROXY=1 needs HOST bound to loopback, or X-Forwarded-For can be spoofed");
 
@@ -39,6 +41,7 @@ const service = createService({
   quoteTtlMs: QUOTE_TTL_MS,
   indexTtlMs: INDEX_TTL_MS,
   historyTtlMs: HISTORY_TTL_MS,
+  ...(stateDir ? { snapshots: createFileSnapshots(stateDir, (line) => process.stderr.write(`${line}\n`)) } : {}),
 });
 const limiter = createRateLimiter({ limit: REQUESTS_PER_MINUTE, windowMs: 60_000, now: Date.now });
 const walletLimiter = createRateLimiter({ limit: WALLET_CHECKS_PER_MINUTE, windowMs: 60_000, now: Date.now });

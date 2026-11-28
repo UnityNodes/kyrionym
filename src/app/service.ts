@@ -1,4 +1,6 @@
-import { createCached, type CachedValue } from "./cached.ts";
+import { createCached, type CachedOptions, type CachedValue } from "./cached.ts";
+import { historyCodec, quotesCodec } from "./codecs.ts";
+import type { SnapshotCodec, SnapshotStore } from "./snapshot.ts";
 import { toAssetView, toIssuerDetail, toIssuerSummary, toWalletView, type AssetView, type IssuerDetail, type IssuerSummary, type WalletView } from "./views.ts";
 import type { CmcClient } from "../cmc/client.ts";
 import type { IssuerPage, Underlying } from "../cmc/meta.ts";
@@ -61,6 +63,7 @@ const META_TTL_MS = 24 * 60 * 60 * 1000;
 const META_MAX_STALE_MS = 7 * META_TTL_MS;
 const HISTORY_STALE_FACTOR = 8;
 const INFO_RETRY_MS = 60_000;
+const SNAPSHOT_MAX_STALE_MS = 30 * META_TTL_MS;
 
 export interface ServiceDeps {
   readonly cmc: CmcClient;
@@ -70,6 +73,7 @@ export interface ServiceDeps {
   readonly quoteTtlMs: number;
   readonly indexTtlMs: number;
   readonly historyTtlMs: number;
+  readonly snapshots?: SnapshotStore;
 }
 
 interface IndexState {
@@ -120,17 +124,29 @@ function logFailure(what: string): (error: unknown) => null {
 
 const logHistoryFailure = logFailure("price history");
 
+function persisted<T>(store: SnapshotStore | undefined, name: string, codec: SnapshotCodec<T>): Partial<CachedOptions<T>> {
+  if (store === undefined) return {};
+  return {
+    initial: store.read(name, codec),
+    maxStaleMs: SNAPSHOT_MAX_STALE_MS,
+    onFresh: (good) => {
+      store.write(name, codec, good).catch((error: unknown) => process.stderr.write(`snapshot ${name} not saved: ${error instanceof Error ? error.message : String(error)}\n`));
+    },
+  };
+}
+
 export function createService(deps: ServiceDeps): Service {
   const { cmc, chains, now } = deps;
   const quotes = createCached(async () => {
     const assets = await cmc.fetchQuotes(await cmc.fetchTokenizedIds());
     if (assets.length === 0) throw new Error("CMC returned no assets with tokens");
     return assets;
-  }, { ttlMs: deps.quoteTtlMs, now });
+  }, { ttlMs: deps.quoteTtlMs, now, ...persisted(deps.snapshots, "quotes", quotesCodec) });
   const history = createCached(async () => cmc.fetchHistory(comparableIds((await quotes.get()).value), HISTORY_DAYS), {
     ttlMs: deps.historyTtlMs,
     now,
     maxStaleMs: deps.historyTtlMs * HISTORY_STALE_FACTOR,
+    ...persisted(deps.snapshots, "history", historyCodec),
   });
   const index = createCached<IndexState>(async () => {
     const ids = wrapperIds((await quotes.get()).value);

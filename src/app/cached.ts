@@ -10,14 +10,16 @@ export interface Cached<T> {
   readonly invalidate: () => void;
 }
 
-export interface CachedOptions {
+export interface CachedOptions<T = unknown> {
   readonly ttlMs: number;
   readonly now: () => number;
   readonly failureCooldownMs?: number;
   readonly maxStaleMs?: number;
+  readonly initial?: Good<T> | null;
+  readonly onFresh?: (good: Good<T>) => void;
 }
 
-interface Good<T> {
+export interface Good<T> {
   readonly value: T;
   readonly fetchedAt: number;
 }
@@ -34,11 +36,11 @@ function message(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-export function createCached<T>(load: () => Promise<T>, options: CachedOptions): Cached<T> {
+export function createCached<T>(load: () => Promise<T>, options: CachedOptions<T>): Cached<T> {
   const { ttlMs, now } = options;
   const cooldownMs = options.failureCooldownMs ?? DEFAULT_COOLDOWN_MS;
   const maxStaleMs = options.maxStaleMs ?? DEFAULT_MAX_STALE_MS;
-  let good: Good<T> | null = null;
+  let good: Good<T> | null = options.initial ?? null;
   let failure: Failure | null = null;
   let inflight: Promise<CachedValue<T>> | null = null;
   let invalidated = false;
@@ -54,6 +56,7 @@ export function createCached<T>(load: () => Promise<T>, options: CachedOptions):
       good = { value, fetchedAt: now() };
       failure = null;
       invalidated = false;
+      options.onFresh?.(good);
       return { ...good, stale: false, error: null };
     } catch (error) {
       failure = { at: now(), error };
