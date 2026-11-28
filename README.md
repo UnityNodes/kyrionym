@@ -33,7 +33,7 @@ Every flagged wrapper was checked against what its issuer says one token is and 
 
 Two findings sit under the verdicts:
 
-- **CoinMarketCap's own `average_tokenized_price` mixes units.** For KLA it read $1,074.75 while the KLA wrappers sat at about $134 and $1,355: the average describes no token anyone holds.
+- **CoinMarketCap's own `average_tokenized_price` mixes units.** For KLA it read $1,074.75 on 23 Nov 2026 while the KLA wrappers sat at about $134 and $1,355: the average describes no token anyone holds.
 - **A one-day snapshot is not enough.** On a Saturday NFLXon looks like a clean tenfold unit; on a Wednesday it looks like a fourfold one. Kyrionym only calls another unit when the ratio held over the month, and calls a price unreliable when the token is off the others today and its own price keeps jumping.
 
 ### Who already noticed what
@@ -132,7 +132,7 @@ And what Kyrionym makes of the CGO line (from `GET /api/check?q=GOLD`):
 
 ## Where the API got in the way
 
-26 items, each hit live, in [docs/FRICTION.md](docs/FRICTION.md). The ones that shaped the product:
+27 items, each hit live, in [docs/FRICTION.md](docs/FRICTION.md). The ones that shaped the product:
 
 - No field says what one token of a wrapper stands for (grams, ounces, ten shares after a split), and the per-asset average mixes them.
 - One token's price can blend venues that quote different units: NFLXon reads ten shares on weekends and about four on weekdays.
@@ -177,7 +177,7 @@ pnpm test
 pnpm typecheck
 ```
 
-199 tests; line coverage of `src` is 97%.
+207 tests; line coverage of `src` is 97%.
 
 ### HTTP API
 
@@ -189,7 +189,7 @@ pnpm typecheck
 | `GET /api/issuers`, `GET /api/issuers/<id>` | issuer scorecard and one issuer's tokens |
 | `GET /api/health` | liveness |
 
-Wallet checks are limited to 20 per minute per client, everything else to 240 (it is served from cache). If CoinMarketCap fails, the last good data is served marked `stale` for up to an hour, then the API answers 502.
+Wallet checks are limited to 20 per minute per client, everything else to 240 (it is served from cache). If CoinMarketCap fails, the last good data is served marked `stale` with its own date, for up to an hour (history: eight days), then the API answers 502. When `STATE_DIRECTORY` is set (systemd's `StateDirectory=` sets it), the last good quotes and history are also written there and read back on start, and are served marked `stale` for up to 30 days, so a restart or a CoinMarketCap refusal does not empty the page.
 
 ## Layout
 
